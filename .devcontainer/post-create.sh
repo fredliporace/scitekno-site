@@ -1,5 +1,9 @@
 set -euo pipefail
 
+echo "=== Claude code persistence setup starting ==="
+sudo chown -R vscode:vscode ~/.claude
+echo "=== Claude code persistence setup completed ==="
+
 echo "=== Cline persistence setup starting ==="
 
 # Fix ownership on mounted volumes (Docker volumes are usually root:root)

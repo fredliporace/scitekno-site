@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Save private, git-ignored files to a separate private repo, under <this project>/.
+#
+# Usage: scripts/backup-private [file...]      (default: REVIEW.md)
+# Setup, once per clone: git config private-backup.url <private repo URL>
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+project=$(basename "$PWD")
+[ $# -gt 0 ] || set -- REVIEW.md
+
+url=$(git config private-backup.url) || {
+  echo "Set the private repo first: git config private-backup.url <URL>" >&2
+  exit 1
+}
+
+# Refuse to upload if the repo can be read without logging in.
+if [[ $url == https://* ]] && GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=true \
+    git -c credential.helper= ls-remote "$url" >/dev/null 2>&1; then
+  echo "Stopped: $url is public." >&2
+  exit 1
+fi
+
+# In a VS Code terminal, log in through VS Code directly. The dev container's credential helpers
+# fail first and print misleading "fatal: could not read Username" lines.
+if [ -n "${GIT_ASKPASS:-}" ]; then
+  export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.helper GIT_CONFIG_VALUE_0=
+fi
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+git -c init.defaultBranch=main clone -q --depth 1 "$url" "$tmp/repo"
+mkdir -p "$tmp/repo/$project"
+cp --parents -- "$@" "$tmp/repo/$project/"
+
+name=$(git config user.name)
+email=$(git config user.email)
+cd "$tmp/repo"
+git add -f -- "$project"
+if git diff --cached --quiet; then
+  echo "Already up to date."
+  exit 0
+fi
+git -c user.name="$name" -c user.email="$email" commit -q -m "$project: update $*"
+git push -q origin HEAD
+echo "Saved to $url ($project/)."

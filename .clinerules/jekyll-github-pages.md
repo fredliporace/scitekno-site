@@ -102,8 +102,10 @@
 
 ## Review backlog (`REVIEW.md`)
 
-- When you complete a `REVIEW.md` backlog item, verify it, then mark it in both places, in the
-  same commit as the fix:
+- `REVIEW.md` is private and git-ignored; this repo is public. Never commit it, and don't copy its
+  open findings into commits, issues or pull requests. If it isn't in the working folder, ask the user.
+- When you complete a `REVIEW.md` backlog item, verify it, then mark it in both places before
+  finishing the task:
   - the backlog: set its Status to `✅ Done YYYY-MM-DD` (append that to the bullet where the
     list has no Status column);
   - the finding (e.g. `### V2`): add a `- **Status:** ✅ Done YYYY-MM-DD.` line at the top,

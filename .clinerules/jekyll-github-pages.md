@@ -26,6 +26,8 @@
 - To reproduce production output locally, run `bundle exec jekyll build` after a clean
   `bundle install`; keep the local Gemfile in sync with what GitHub Pages provides so local
   and deployed environments match (this avoids `Liquid syntax error: Unknown tag` failures).
+- GitHub Pages publishes root `.md` files even without front matter. Add new repo-only files
+  (docs, tool config) to `exclude:` in `_config.yml`.
 
 ## Source organization (Jekyll conventions)
 
@@ -97,6 +99,17 @@
   `ruby scripts/lint-markdown --fix` to auto-fix trailing whitespace / blank-line issues, then
   re-run to confirm it exits 0. This mirrors `.markdownlint.json` (MD009/MD012/MD013/MD022/MD032)
   so the CLI check and the editor agree. Excludes `_site`, `.git`, and `.kilo/`.
+
+## Review backlog (`REVIEW.md`)
+
+- When you complete a `REVIEW.md` backlog item, verify it, then mark it in both places, in the
+  same commit as the fix:
+  - the backlog: set its Status to `✅ Done YYYY-MM-DD` (append that to the bullet where the
+    list has no Status column);
+  - the finding (e.g. `### V2`): add a `- **Status:** ✅ Done YYYY-MM-DD.` line at the top,
+    saying how it was verified.
+- If only part of an item is done, or the user has to do a step (e.g. a GitHub setting), leave it
+  Open and say what remains. Mark it done once the user confirms.
 
 ## Secrets & git
 

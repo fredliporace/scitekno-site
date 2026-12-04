@@ -10,4 +10,10 @@ default_lang: en
 theme: null
 exclude:
   - scripts
+  - Gemfile
+  - Gemfile.lock
+  - wrangler.jsonc
+  - README.md
+  - CLAUDE.md
+  - REVIEW.md
 

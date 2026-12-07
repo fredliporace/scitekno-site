@@ -116,8 +116,9 @@
     saying how it was verified.
 - If only part of an item is done, or the user has to do a step (e.g. a GitHub setting), leave it
   Open and say what remains. Mark it done once the user confirms.
-- After changing `REVIEW.md`, run `scripts/backup-private`. If it fails because there is no GitHub
-  login, ask the user to run it.
+- After changing `REVIEW.md`, run `scripts/backup-private -m "<message>"`. Always ask the user for
+  the commit message first and pass it unchanged; never write one yourself. If it fails because
+  there is no GitHub login, ask the user to run it.
 
 ## Secrets & git
 

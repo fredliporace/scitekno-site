@@ -41,6 +41,8 @@
         {% assign desc_key = ck | append: '_desc' %}
         <a class="em-tile" href="/{% if page.lang == 'pt-BR' %}pt-BR/{% endif %}timelapses/{{ item.section_slug }}/{{ item.slug }}/">
           <div class="em-tile__media">
+            {% if item.poster %}<img class="em-tile__thumb" src="{{ site.baseurl }}/{{ item.poster }}" alt=""
+                 width="{{ item.poster_width }}" height="{{ item.poster_height }}" loading="lazy" decoding="async">{% endif %}
             <span class="em-tile__badge">{{ sec_title }}</span>
             <span class="em-tile__play"></span>
           </div>

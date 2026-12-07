@@ -1,3 +1,4 @@
+{% assign t = site.data.locales[page.lang] | default: site.data.locales[site.default_lang] %}
 {% assign en_href = page.permalink | replace: '/pt-BR/', '/' %}
 {% if page.lang == 'en' %}
   {% assign pt_href = '/pt-BR' | append: page.permalink %}
@@ -5,16 +6,23 @@
   {% assign pt_href = page.permalink %}
 {% endif %}
 
-<div class="em-lang" role="group" aria-label="Language">
+{% comment %}
+  Language names are endonyms (each language named in itself), so they are the
+  same in every catalog: a reader finds their own language whatever page they are on.
+{% endcomment %}
+<div class="em-lang" role="group" aria-label="{{ t.aria_lang_switcher }}">
   {% for lang in site.languages %}
-    {% if lang == page.lang %}
-      <span class="em-lang__active">{{ lang }}</span>
+    {% if lang == 'en' %}
+      {% assign lang_name = t.lang_name_en %}
+      {% assign lang_href = en_href %}
     {% else %}
-      {% if lang == 'en' %}
-        <a href="{{ en_href }}" hreflang="{{ lang }}" data-lang="{{ lang }}">{{ lang }}</a>
-      {% else %}
-        <a href="{{ pt_href }}" hreflang="{{ lang }}" data-lang="{{ lang }}">{{ lang }}</a>
-      {% endif %}
+      {% assign lang_name = t.lang_name_pt_br %}
+      {% assign lang_href = pt_href %}
+    {% endif %}
+    {% if lang == page.lang %}
+      <span class="em-lang__active" aria-current="true">{{ lang_name }}</span>
+    {% else %}
+      <a href="{{ lang_href }}" hreflang="{{ lang }}" lang="{{ lang }}" data-lang="{{ lang }}">{{ lang_name }}</a>
     {% endif %}
   {% endfor %}
 </div>

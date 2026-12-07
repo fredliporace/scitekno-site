@@ -26,8 +26,12 @@
             </div>
           {% endfor %}
         </div>
-        {% comment %} Target of the nav and footer "#contact" links, which every other page resolves to its contact section. {% endcomment %}
-        <p id="contact" class="em-notfound__contact"><a href="mailto:contact@scitekno.com.br">contact@scitekno.com.br</a></p>
+        {% comment %}
+          Target of the nav and footer "#contact" links, which every other page resolves to its contact section.
+          The loop above leaves `t` on the last language: reset it to the page's own (en) for the mail subject.
+        {% endcomment %}
+        {% assign t = site.data.locales[page.lang] | default: site.data.locales[site.default_lang] %}
+        <p id="contact" class="em-notfound__contact"><a href="mailto:contact@scitekno.com.br?subject={{ t.contact_subject | uri_escape }}" data-goatcounter-click="contact-email-404" data-goatcounter-title="404">contact@scitekno.com.br</a></p>
       </div>
     </section>
 

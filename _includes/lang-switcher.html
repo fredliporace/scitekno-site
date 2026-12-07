@@ -5,6 +5,11 @@
 {% else %}
   {% assign pt_href = page.permalink %}
 {% endif %}
+{% comment %} A page without a twin in the other language (the 404 page) links to that language's home instead. {% endcomment %}
+{% assign twin = site.pages | where: 'url', en_href | first %}
+{% unless twin %}{% assign en_href = '/' %}{% endunless %}
+{% assign twin = site.pages | where: 'url', pt_href | first %}
+{% unless twin %}{% assign pt_href = '/pt-BR/' %}{% endunless %}
 
 {% comment %}
   Language names are endonyms (each language named in itself), so they are the

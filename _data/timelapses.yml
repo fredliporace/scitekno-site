@@ -18,6 +18,10 @@
   slug: brumadinho
   type: holomap
   asset: assets/holomaps/brumadinho_cb4_pan10.html
+  poster: assets/images/timelapses/brumadinho.webp
+  poster_width: 296
+  poster_height: 296
+  size_mb: 9.9
 
 - copy_id: maracana
   section: soccer_stadiums
@@ -25,6 +29,10 @@
   slug: maracana
   type: holomap
   asset: assets/holomaps/maracana_cb4a_wpm.html
+  poster: assets/images/timelapses/maracana.webp
+  poster_width: 322
+  poster_height: 328
+  size_mb: 13.3
 
 - copy_id: arena_baixada
   section: soccer_stadiums
@@ -32,6 +40,10 @@
   slug: arena-baixada
   type: holomap
   asset: assets/holomaps/arena_baixada_cb4a_wpm.html
+  poster: assets/images/timelapses/arena-baixada.webp
+  poster_width: 434
+  poster_height: 434
+  size_mb: 22.4
 
 - copy_id: arena_mrv
   section: soccer_stadiums
@@ -39,6 +51,10 @@
   slug: arena-mrv
   type: holomap
   asset: assets/holomaps/arena_mrv_cb4a_wpm.html
+  poster: assets/images/timelapses/arena-mrv.webp
+  poster_width: 358
+  poster_height: 358
+  size_mb: 17.5
 
 - copy_id: neoquimica_arena
   section: soccer_stadiums
@@ -46,6 +62,10 @@
   slug: neoquimica-arena
   type: holomap
   asset: assets/holomaps/neoquimica_arena_cb4a_wpm.html
+  poster: assets/images/timelapses/neoquimica-arena.webp
+  poster_width: 406
+  poster_height: 406
+  size_mb: 15.4
 
 - copy_id: vicente_lopez_platense
   section: soccer_stadiums
@@ -53,3 +73,7 @@
   slug: vicente-lopez-platense
   type: holomap
   asset: assets/holomaps/vicente_lopez_platense_cb4a_wpm.html
+  poster: assets/images/timelapses/vicente-lopez-platense.webp
+  poster_width: 299
+  poster_height: 299
+  size_mb: 6.6

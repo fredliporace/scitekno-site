@@ -380,8 +380,15 @@
   transition: transform .2s ease, border-color .2s ease, background .2s ease;
 }
 .em-tile:hover{ transform: translateY(-4px); border-color: rgba(79,224,201,0.4); background: var(--em-panel-hover); }
-.em-tile__media{ position: relative; aspect-ratio: 16 / 9; display: block; flex: none; }
+.em-tile__media{ position: relative; aspect-ratio: 16 / 9; display: block; flex: none; overflow: hidden; background: #0A1120; }
 .em-tile__svg{ display: block; width: 100%; height: 100%; }
+/* Poster thumbnail (first frame); the square frame is cropped to the 16:9 media box. */
+.em-tile__thumb{
+  position: absolute; inset: 0; display: block;
+  width: 100%; height: 100%; object-fit: cover;
+  opacity: 0.85; transition: opacity .2s ease, transform .4s ease;
+}
+.em-tile:hover .em-tile__thumb, .em-tile:focus-visible .em-tile__thumb{ opacity: 1; transform: scale(1.03); }
 .em-tile__play{
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
   width: 52px; height: 52px; border-radius: 50%;
@@ -447,11 +454,34 @@
   border: 0; border-radius: 12px;
   background: #0A1120;
 }
+/* Click-to-load poster: same box as the iframe it turns into, so nothing shifts on click. */
+.em-holomap__poster{
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+  width: 100%; height: 440px; margin: 0; padding: 1rem;
+  border: 0; border-radius: 12px; background: #0A1120;
+  color: inherit; font: inherit; cursor: pointer;
+}
+.em-holomap__img{
+  display: block; flex: 0 1 auto; min-height: 0;
+  width: auto; height: auto; max-width: 100%; max-height: calc(100% - 4rem);
+  object-fit: contain; border-radius: 6px;
+  transition: filter .2s ease;
+}
+.em-holomap__load{ flex: none; flex-wrap: wrap; column-gap: 0.35em; row-gap: 0; max-width: 100%; white-space: normal; text-align: center; }
+.em-holomap__size{ white-space: nowrap; }
+.em-holomap__poster:hover .em-holomap__img{ filter: brightness(1.08); }
+.em-holomap__poster:hover .em-holomap__load{ transform: translateY(-1px); box-shadow: 0 10px 30px rgba(79,224,201,0.4); }
+.em-holomap__poster:focus-visible{ outline: 2px solid var(--em-cyan); outline-offset: 3px; }
+/* Without JS the export can't run: show the poster as a still image only. */
+.em-holomap__poster:disabled{ cursor: default; }
+.em-holomap__poster:disabled .em-holomap__load{ display: none; }
+.em-holomap__poster:disabled .em-holomap__img{ max-height: 100%; }
 @media (max-width: 899.98px){
   .em-holomap-layout{ grid-template-columns: 1fr; gap: 2rem; }
   .em-holomap__info{ max-width: none; }
   .em-holomap{ justify-self: stretch; }
-  .em-holomap__frame{
+  .em-holomap__frame,
+  .em-holomap__poster{
     height: clamp(360px, 65vh, 500px);
   }
 }
@@ -476,6 +506,9 @@
 @media (prefers-reduced-motion: reduce){
   .em-tile{ transition: none; }
   .em-tile:hover{ transform: none; }
+  .em-tile__thumb, .em-holomap__img{ transition: none; }
+  .em-tile:hover .em-tile__thumb, .em-tile:focus-visible .em-tile__thumb{ transform: none; }
+  .em-holomap__poster:hover .em-holomap__load{ transform: none; }
   .em-callout{ transition: none; }
 }
 @media (max-width: 767.98px){

@@ -12,6 +12,11 @@
 # so adding a new item to _data/timelapses.yml (with matching locale keys and an
 # asset) is all that is needed — run this script, then build.
 #
+# Holomap items also need a poster (the click-to-load image and gallery thumbnail):
+# run `node scripts/holomap-posters` first (see its header; it needs sharp, installed
+# outside the repo). It writes assets/images/timelapses/<slug>.webp and fills in
+# `poster`, `poster_width`, `poster_height` and `size_mb` in _data/timelapses.yml.
+#
 # Usage: ruby scripts/generate-timelapse-pages
 require 'yaml'
 

@@ -5,6 +5,8 @@
 - Before serving the pages with jekyll check if the server is already
   running with `ps aux | grep jekyll`. If the server is running then use port 4000 to check
   the current site status, do not restart the jekyll server.
+  Port 4000 serves the main checkout only: inside a worktree, use `scripts/wt` instead (see
+  "Parallel work in worktrees").
 - Always use Bundler: `bundle install`, then
   `bundle exec jekyll serve --livereload --host 0.0.0.0 --port 4000` (port 4000 forwarded).
 - Never run `jekyll`/`gem` with `sudo`; use the devcontainer.
@@ -43,6 +45,28 @@
 - Site redesign experiments are developed on their own git branches. When an experiment is
   finished it is merged into `main`. There is no longer an in-repo sandbox/experiment
   directory structure — all work happens directly against the site source on a branch.
+
+## Parallel work in worktrees (`scripts/wt`)
+
+- Independent changes (e.g. `REVIEW.md` items in the same wave) can be built in parallel, each
+  in its own git worktree on branch `wt/<slug>`, created from `review/site`:
+  `scripts/wt new <slug>`. Worktrees live in `~/worktrees/scitekno-site/<slug>`, outside the
+  main checkout (`/workspaces/scitekno-site`). `~` is not a mounted volume, so commit before a
+  container rebuild.
+- Each worktree has its own preview server on its own port (4001–4019, LiveReload on
+  35730–35748); `scripts/wt list` shows the URLs. Inside a worktree, use
+  `scripts/wt serve | restart | stop | log`, never the port-4000 server.
+  `scripts/wt restart` is the clean restart required after plugin/routing/i18n changes.
+- `REVIEW.md` exists only in the main checkout. From a worktree, read it at
+  `/workspaces/scitekno-site/REVIEW.md`; never copy it into the worktree or edit it there.
+  Status updates are made in the main checkout once the branch is merged.
+- Commit on `wt/<slug>` only. Run the quality checks below inside the worktree before handing
+  it over for review.
+- Merging happens from the main checkout, after the preview has been checked:
+  `scripts/wt merge <slug>` (`--no-ff` into the base, then `check-locales` and a production
+  build), then `scripts/wt rm <slug>`, then `scripts/wt sync <other>` for each remaining worktree.
+- Parallel branches share the locale catalogs: add new keys next to the related existing keys,
+  never at the end of the file, so merges don't conflict.
 
 ## i18n — data-driven, plugin-free (HARD CONSTRAINT)
 

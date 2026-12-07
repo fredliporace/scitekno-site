@@ -21,7 +21,10 @@
   },
   "forwardPorts": [4000],
   "portsAttributes": {
-    "4000": { "label": "Jekyll serve" }
+    "4000": { "label": "Jekyll serve" },
+    // scripts/wt: one preview server per worktree, plus its LiveReload port
+    "4001-4019": { "label": "Worktree preview (scripts/wt list)" },
+    "35729-35748": { "label": "LiveReload", "onAutoForward": "silent" }
   },
   "remoteUser": "vscode",
   "mounts": [

@@ -186,25 +186,9 @@
       </div>
     </section>
 
-    <!-- CTA -->
-    <section id="contact" class="em-cta">
-      <p class="em-eyebrow em-cta__eyebrow">{{ t.cta_eyebrow }}</p>
-      <h2 class="em-cta__title">{{ t.cta_title }}</h2>
-      <p class="em-cta__text">{{ t.cta_text }}</p>
-      <a href="mailto:contact@scitekno.com.br?subject={{ t.contact_subject | uri_escape }}" class="em-btn em-btn--solid" data-goatcounter-click="contact-email-contact" data-goatcounter-title="contact">{{ t.hero_cta }}</a>
-      <div class="em-contact">
-        <p class="em-contact__line">
-          <span>{{ t.contact_or_write }}</span>
-          <span class="em-contact__address" id="contact-address" translate="no">contact@scitekno.com.br</span>
-          {%- comment %} Shown by the script below once it can run; without JS the address stays selectable text. {% endcomment %}
-          <button type="button" class="em-btn em-btn--ghost em-contact__copy" hidden
-                  data-copy-target="contact-address" data-copy-status="contact-copy-status"
-                  data-msg-copied="{{ t.contact_copied | escape }}" data-msg-failed="{{ t.contact_copy_failed | escape }}"
-                  data-goatcounter-click="contact-copy-address" data-goatcounter-title="contact">{{ t.contact_copy }}</button>
-        </p>
-        <p class="em-contact__status" id="contact-copy-status" role="status" aria-live="polite"></p>
-      </div>
-    </section>
+    <!-- CONTACT -->
+    {%- assign contact_placement = "home" %}
+    {% include contact-section.html %}
 
   </main>
 
@@ -232,62 +216,5 @@
     });
   }, { threshold: 0.15 });
   els.forEach(function (el) { io.observe(el); });
-})();
-
-// Copy the contact address. The button stays hidden without JS; the address is plain text.
-(function () {
-  var btn = document.querySelector('.em-contact__copy');
-  if (!btn) return;
-  var addr = document.getElementById(btn.getAttribute('data-copy-target'));
-  var status = document.getElementById(btn.getAttribute('data-copy-status'));
-  if (!addr || !status) return;
-  var timer;
-
-  function announce(msg) {
-    clearTimeout(timer);
-    status.textContent = '';
-    // Set after a short pause so screen readers announce a repeated message again.
-    timer = setTimeout(function () {
-      status.textContent = msg;
-      timer = setTimeout(function () { status.textContent = ''; }, 6000);
-    }, 100);
-  }
-
-  function selectAddress() {
-    if (!window.getSelection || !document.createRange) return null;
-    var sel = window.getSelection();
-    var range = document.createRange();
-    range.selectNodeContents(addr);
-    sel.removeAllRanges();
-    sel.addRange(range);
-    return sel;
-  }
-
-  // Fallback for browsers or contexts without the async Clipboard API.
-  // On failure the address is left selected, so it can be copied by hand.
-  function legacyCopy() {
-    var sel = selectAddress();
-    var ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    if (ok && sel) sel.removeAllRanges();
-    return ok;
-  }
-
-  function done(ok) {
-    announce(btn.getAttribute(ok ? 'data-msg-copied' : 'data-msg-failed'));
-  }
-
-  btn.addEventListener('click', function () {
-    var text = addr.textContent.trim();
-    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(
-        function () { done(true); },
-        function () { done(legacyCopy()); }
-      );
-    } else {
-      done(legacyCopy());
-    }
-  });
-  btn.hidden = false;
 })();
 </script>

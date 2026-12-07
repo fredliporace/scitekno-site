@@ -1,3 +1,6 @@
+#!/usr/bin/env bash
+# postCreateCommand (devcontainer.json): fixes ownership of the mounted volumes and links the
+# Claude Code, Cline and Kilo state into them.
 set -euo pipefail
 
 echo "=== Claude code persistence setup starting ==="

@@ -5,7 +5,7 @@
 
   {% include nav.html %}
 
-  <main class="em-main">
+  <main id="main" class="em-main" tabindex="-1">
 
     <!-- HEADER -->
     <section class="em-hero">
@@ -41,6 +41,8 @@
         {% assign desc_key = ck | append: '_desc' %}
         <a class="em-tile" href="/{% if page.lang == 'pt-BR' %}pt-BR/{% endif %}timelapses/{{ item.section_slug }}/{{ item.slug }}/">
           <div class="em-tile__media">
+            {% if item.poster %}<img class="em-tile__thumb" src="{{ site.baseurl }}/{{ item.poster }}" alt=""
+                 width="{{ item.poster_width }}" height="{{ item.poster_height }}" loading="lazy" decoding="async">{% endif %}
             <span class="em-tile__badge">{{ sec_title }}</span>
             <span class="em-tile__play"></span>
           </div>
@@ -56,12 +58,8 @@
     </div>
 
     <!-- CONTACT -->
-    <section id="contact" class="em-cta">
-      <p class="em-eyebrow em-cta__eyebrow">{{ t.cta_eyebrow }}</p>
-      <h2 class="em-cta__title">{{ t.cta_title }}</h2>
-      <p class="em-cta__text">{{ t.cta_text }}</p>
-      <a href="mailto:contact@scitekno.com.br" class="em-btn em-btn--solid">{{ t.hero_cta }}</a>
-    </section>
+    {%- assign contact_placement = "timelapses-index" %}
+    {% include contact-section.html %}
 
   </main>
 

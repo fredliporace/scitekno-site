@@ -1,0 +1,178 @@
+#!/usr/bin/env node
+// Regenerate the timelapse poster images from the HoloMap exports.
+//
+// For every `type: holomap` item in _data/timelapses.yml this script:
+//   1. reads the export (assets/holomaps/*.html) and parses the embedded Bokeh
+//      document (the <script type="application/json"> block);
+//   2. takes the frame the export opens on (slider value 0, the earliest date) or,
+//      when the item sets `poster_frame: N`, the frame for slider value N from the
+//      embedded Panel state;
+//   3. decodes it (Bokeh ndarray: base64 -> gzip -> uint32 RGBA, rows bottom-up),
+//      flips it north-up and writes assets/images/timelapses/<slug>.webp
+//      (at most 640 px on the long side, never upscaled, WebP quality 80);
+//   4. updates the item in _data/timelapses.yml in place: `poster`,
+//      `poster_width`, `poster_height` and `size_mb` (the export's size in MB,
+//      1 MB = 1024 * 1024 bytes, one decimal), and prints a summary.
+//
+// Run it after adding or re-exporting a HoloMap (scripts/prepare-holomap), then run
+// scripts/generate-timelapse-pages if the item is new.
+//
+// Needs Node >= 18 and the `sharp` package. Keep sharp OUT of the repo (no
+// package.json or node_modules here): install it in a scratch folder and point
+// NODE_PATH at it, e.g.
+//
+//   npm install --prefix /tmp/holomap-tools sharp
+//   NODE_PATH=/tmp/holomap-tools/node_modules node scripts/holomap-posters
+//
+// Usage: node scripts/holomap-posters [copy_id ...]   (no arguments: every item)
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+
+let sharp;
+try {
+  sharp = require('sharp');
+} catch (e) {
+  console.error('sharp not found. Install it outside the repo and set NODE_PATH, e.g.\n' +
+    '  npm install --prefix /tmp/holomap-tools sharp\n' +
+    '  NODE_PATH=/tmp/holomap-tools/node_modules node scripts/holomap-posters');
+  process.exit(2);
+}
+
+const ROOT = path.resolve(__dirname, '..');
+const DATA_FILE = path.join(ROOT, '_data', 'timelapses.yml');
+const POSTER_DIR = 'assets/images/timelapses';
+const MAX_SIDE = 640;
+const QUALITY = 80;
+const POSTER_KEYS = ['poster', 'poster_width', 'poster_height', 'size_mb'];
+
+// _data/timelapses.yml is a flat list of `- key: value` blocks; read it as text so
+// the script needs no YAML package and can rewrite it without touching comments.
+function readItems(text) {
+  const lines = text.split('\n');
+  const items = [];
+  let cur = null;
+  lines.forEach((line, i) => {
+    const start = line.match(/^- (\w+):\s*(.*)$/);
+    const field = line.match(/^ {2}(\w+):\s*(.*)$/);
+    if (start) {
+      cur = { start: i, fields: { [start[1]]: start[2].trim() } };
+      items.push(cur);
+    } else if (field && cur) {
+      cur.fields[field[1]] = field[2].trim();
+    }
+  });
+  return items;
+}
+
+function writeData(text, updates) {
+  const lines = text.split('\n');
+  const out = [];
+  let id = null;
+  for (const line of lines) {
+    const start = line.match(/^- copy_id:\s*(\S+)/);
+    if (start) id = start[1];
+    const field = line.match(/^ {2}(\w+):/);
+    if (field && id && updates[id] && POSTER_KEYS.includes(field[1])) continue;
+    out.push(line);
+    if (field && field[1] === 'asset' && id && updates[id]) {
+      const u = updates[id];
+      out.push(`  poster: ${u.poster}`, `  poster_width: ${u.width}`,
+        `  poster_height: ${u.height}`, `  size_mb: ${u.sizeMb}`);
+    }
+  }
+  return out.join('\n');
+}
+
+function findAll(node, test, found = []) {
+  if (Array.isArray(node)) {
+    node.forEach((v) => findAll(v, test, found));
+  } else if (node && typeof node === 'object') {
+    if (test(node)) found.push(node);
+    Object.values(node).forEach((v) => findAll(v, test, found));
+  }
+  return found;
+}
+
+const isNdarray = (o) => o.type === 'ndarray' && Array.isArray(o.shape) && o.shape.length === 2;
+const mapGet = (m, key) => (m && m.entries || []).find(([k]) => k === key);
+
+function bokehDocument(html, file) {
+  const m = html.match(/<script type="application\/json" id="[^"]+">\s*([\s\S]*?)\s*<\/script>/);
+  if (!m) throw new Error(`${file}: no embedded Bokeh document found`);
+  const docs = JSON.parse(m[1]);
+  return Object.values(docs)[0];
+}
+
+// Returns { array, date } for slider value `frame` (null: the frame the export opens on).
+function pickFrame(doc, frame, file) {
+  if (frame === null) {
+    const array = findAll(doc.roots, isNdarray)[0];
+    const title = findAll(doc.roots, (o) => o.name === 'Title')
+      .map((o) => o.attributes.text).find((t) => /\d{4}-\d{2}-\d{2}/.test(t || ''));
+    return { array, date: title && title.match(/\d{4}-\d{2}-\d{2}/)[0] };
+  }
+  const state = findAll(doc.roots, (o) => o.name === 'panel.models.state.State')[0];
+  const entry = state && mapGet(state.attributes.state, frame);
+  if (!entry) throw new Error(`${file}: no embedded state for slider value ${frame}`);
+  const content = JSON.parse(mapGet(entry[1], 'content')[1]);
+  const array = findAll(content.events, isNdarray)[0];
+  const text = findAll(content.events, (o) => o.kind === 'ModelChanged' && o.attr === 'text')
+    .map((o) => String(o.new)).find((t) => /\d{4}-\d{2}-\d{2}/.test(t));
+  return { array, date: text && text.match(/\d{4}-\d{2}-\d{2}/)[0] };
+}
+
+function decodeRgba(nd, file) {
+  if (nd.dtype !== 'uint32' || nd.order !== 'little') {
+    throw new Error(`${file}: unexpected ndarray ${nd.dtype}/${nd.order}`);
+  }
+  const [height, width] = nd.shape;
+  let buf = Buffer.from(nd.array.data, 'base64');
+  if (buf[0] === 0x1f && buf[1] === 0x8b) buf = zlib.gunzipSync(buf);
+  if (buf.length !== width * height * 4) {
+    throw new Error(`${file}: ${buf.length} bytes for a ${width}x${height} RGBA frame`);
+  }
+  return { buf, width, height };
+}
+
+async function main() {
+  const only = process.argv.slice(2);
+  const text = fs.readFileSync(DATA_FILE, 'utf8');
+  const items = readItems(text).filter((it) => it.fields.type === 'holomap' &&
+    (only.length === 0 || only.includes(it.fields.copy_id)));
+  if (items.length === 0) throw new Error('no matching holomap items in _data/timelapses.yml');
+
+  fs.mkdirSync(path.join(ROOT, POSTER_DIR), { recursive: true });
+  const updates = {};
+  for (const { fields } of items) {
+    const file = fields.asset;
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const frame = fields.poster_frame === undefined ? null : Number(fields.poster_frame);
+    const { array, date } = pickFrame(bokehDocument(html, file), frame, file);
+    if (!array) throw new Error(`${file}: no image frame found`);
+    const { buf, width, height } = decodeRgba(array, file);
+
+    const poster = `${POSTER_DIR}/${fields.slug}.webp`;
+    // Bokeh draws row 0 at the bottom (y range not inverted): flip to put north up.
+    const info = await sharp(buf, { raw: { width, height, channels: 4 } })
+      .flip()
+      .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: QUALITY })
+      .toFile(path.join(ROOT, poster));
+
+    const sizeMb = (fs.statSync(path.join(ROOT, file)).size / (1024 * 1024)).toFixed(1);
+    updates[fields.copy_id] = { poster, width: info.width, height: info.height, sizeMb };
+    console.log(`${fields.copy_id}: frame ${frame === null ? 'initial' : frame} (${date || 'date unknown'}), ` +
+      `${info.width}x${info.height}, ${(info.size / 1024).toFixed(1)} KB -> ${poster}; export ${sizeMb} MB`);
+  }
+
+  fs.writeFileSync(DATA_FILE, writeData(text, updates));
+  console.log(`Updated ${path.relative(ROOT, DATA_FILE)} (${Object.keys(updates).length} item(s)).`);
+}
+
+main().catch((e) => {
+  console.error(e.message);
+  process.exit(1);
+});

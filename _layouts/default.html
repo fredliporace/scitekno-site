@@ -3,19 +3,24 @@
 <head>
 {% include header.html %}
 {% if page.url == '/' %}{% include lang-redirect.html %}{% endif %}
+{% comment %} Marks JS as available before first paint, so hidden-until-revealed styles apply only when the reveal script can run. {% endcomment %}
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
+{% assign t = site.data.locales[page.lang] | default: site.data.locales[site.default_lang] -%}
+<a class="em-skip" href="#main">{{ t.skip_to_content }}</a>
 
 {{ content }}
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   (function () {
     var allowed = ["scitekno.com.br", "www.scitekno.com.br"];
     if (allowed.indexOf(window.location.hostname) === -1) return;
     var s = document.createElement("script");
     s.async = true;
-    s.src = "//gc.zgo.at/count.js";
+    s.src = "https://gc.zgo.at/count.v4.js";
+    s.integrity = "sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+";
+    s.crossOrigin = "anonymous";
     s.setAttribute("data-goatcounter", "https://scitekno.goatcounter.com/count");
     document.body.appendChild(s);
   })();

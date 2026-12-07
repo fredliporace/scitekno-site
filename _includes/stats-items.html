@@ -1,0 +1,29 @@
+{% comment %}
+  The production figures from _data/stats.yml, with their labels from the locale catalog.
+  Expects `t` (the locale catalog) from the including template.
+  Set `stats_variant` before including: "chip" for the hero chips, "stat" for the stats section cards.
+  (A plain include without parameters, so scripts/check-locales follows it.)
+{% endcomment %}
+{%- assign stats_lang = page.lang | default: site.default_lang -%}
+{%- for stat in site.data.stats.items -%}
+  {%- assign stat_label = '' -%}
+  {%- case stat.id -%}
+    {%- when 'objects' -%}{%- assign stat_label = t.eo_stat_1_label -%}
+    {%- when 'storage' -%}{%- assign stat_label = t.eo_stat_2_label -%}
+    {%- when 'stac' -%}{%- assign stat_label = t.eo_stat_3_label -%}
+  {%- endcase -%}
+  {%- assign stat_value = stat.value[stats_lang] | default: stat.value[site.default_lang] -%}
+  {%- if stats_variant == "chip" %}
+<div class="em-chip">
+  <div class="em-chip__num"><em>{{ stat_value }}</em></div>
+  <span class="em-chip__label">{{ stat_label }}</span>
+</div>
+  {%- else %}
+<div class="col-6 col-md-4 col-lg-3">
+  <div class="em-stat">
+    <div class="em-stat__num"><em>{{ stat_value }}</em></div>
+    <span class="em-stat__label">{{ stat_label }}</span>
+  </div>
+</div>
+  {%- endif -%}
+{%- endfor %}

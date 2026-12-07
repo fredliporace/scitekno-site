@@ -13,10 +13,20 @@
 #      {% include %}/partials they pull in, so keys are scoped correctly.
 #   4. Every defined key is referenced by at least one reachable template of its
 #      realm (unused/dead strings are reported as warnings, non-fatal).
+#   5. No locale value has leading or trailing whitespace.
+#   6. Every page has a language twin under the mirrored permalink
+#      (/x/ <-> /pt-BR/x/), unless its front matter says `noindex: true` (the 404 page).
+#   7. Every _data/timelapses.yml item has both detail pages
+#      (timelapses/<section_slug>/<slug>{,.pt-BR}.md with the generated permalink and
+#      timelapse_id), its `asset` file, and its `poster` file when one is set.
+#      The poster itself is optional.
 #
 # The site realm is derived from the catalog directory (top-level
 # _data/locales) plus its source pages + layout:
-#   production -> root *.md pages + _layouts/default.html
+#   production -> root *.md pages + timelapses/**/*.md + _layouts/default.html
+# A page is a .md file with front matter that sets `layout:` and isn't
+# `published: false`; other .md files (README.md, CLAUDE.md, REVIEW.md, ...) are
+# repo docs and are skipped.
 #
 # Dynamic, data-driven references (galleries that loop over _data/*.yml and build
 # keys with `| append`) are expanded from the data files and counted as used.
@@ -24,6 +34,7 @@
 #
 # Usage: ruby scripts/check-locales
 require 'yaml'
+require 'date'
 
 ROOT = File.expand_path('..', __dir__)
 LOCALE_ROOT = File.join(ROOT, '_data', 'locales')
@@ -107,6 +118,19 @@ def collect_used(roots)
   used.keys
 end
 
+# Front matter of a .md file as a Hash, nil when it has none (repo docs).
+def front_matter(path)
+  m = File.read(path).match(/\A---[ \t]*\r?\n(.*?)^---[ \t]*$/m)
+  return nil unless m
+  YAML.safe_load(m[1], permitted_classes: [Date, Time]) || {}
+rescue Psych::Exception => e
+  { 'error' => e.message }
+end
+
+def rel(path)
+  path.sub("#{ROOT}/", '')
+end
+
 def display_dir(dir)
   return '.' if dir == LOCALE_ROOT
   dir.sub("#{LOCALE_ROOT}/", '')
@@ -136,14 +160,95 @@ group_data.each do |dir, langs|
   end
 end
 
+# Leading/trailing whitespace in values (renders as stray spaces, breaks joins).
+catalog_files.each do |file|
+  data = YAML.load_file(file) || {}
+  bad = data.select { |_, v| v.is_a?(String) && v != v.strip }.keys
+  errors << "#{rel(file)}: leading/trailing whitespace in values: #{bad.join(', ')}" if bad.any?
+end
+
+# Pages: .md files with a layout, not unpublished. Repo docs are skipped.
+config = YAML.load_file(File.join(ROOT, '_config.yml'))
+languages = Array(config['languages'])
+default_lang = config['default_lang'] || languages.first
+pages = {}
+(Dir[File.join(ROOT, '*.md')] + Dir[File.join(ROOT, 'timelapses', '**', '*.md')]).sort.each do |path|
+  fm = front_matter(path)
+  next unless fm
+  if fm['error']
+    errors << "#{rel(path)}: invalid front matter: #{fm['error']}"
+    next
+  end
+  next if fm['published'] == false || !fm['layout']
+  pages[path] = fm
+end
+
+# Language twins: /x/ (default language) <-> /<lang>/x/ for every other language.
+by_permalink = pages.to_h { |path, fm| [fm['permalink'], path] }
+pages.each do |path, fm|
+  next if fm['noindex'] == true
+  lang = fm['lang'] || default_lang
+  permalink = fm['permalink'].to_s
+  unless languages.include?(lang)
+    errors << "#{rel(path)}: lang '#{lang}' is not in _config.yml languages (#{languages.join(', ')})"
+    next
+  end
+  if permalink.empty?
+    errors << "#{rel(path)}: no permalink (pages are routed per language by permalink)"
+    next
+  end
+  prefix = lang == default_lang ? '' : "/#{lang}"
+  unless permalink.start_with?("#{prefix}/")
+    errors << "#{rel(path)}: permalink #{permalink} is outside the #{lang} subtree (#{prefix}/)"
+    next
+  end
+  base = permalink.delete_prefix(prefix)
+  (languages - [lang]).each do |other|
+    twin = other == default_lang ? base : "/#{other}#{base}"
+    next if by_permalink[twin]
+    errors << "#{rel(path)}: no #{other} twin at #{twin} (add one, or set `noindex: true` for a page with no twin)"
+  end
+end
+
+# _data/timelapses.yml items: detail pages, asset and (optional) poster.
+timelapses_file = File.join(ROOT, '_data', 'timelapses.yml')
+if File.file?(timelapses_file)
+  (YAML.load_file(timelapses_file) || []).each_with_index do |item, i|
+    id = item['copy_id'] || "item ##{i + 1}"
+    missing = %w[copy_id section_slug slug asset].reject { |f| item[f] }
+    if missing.any?
+      errors << "timelapses.yml: #{id}: missing #{missing.join(', ')}"
+      next
+    end
+    languages.each do |lang|
+      suffix = lang == default_lang ? '' : ".#{lang}"
+      prefix = lang == default_lang ? '' : "/#{lang}"
+      path = File.join(ROOT, 'timelapses', item['section_slug'], "#{item['slug']}#{suffix}.md")
+      permalink = "#{prefix}/timelapses/#{item['section_slug']}/#{item['slug']}/"
+      fm = pages[path]
+      if !File.file?(path)
+        errors << "timelapses.yml: #{id}: no #{lang} detail page #{rel(path)} (run ruby scripts/generate-timelapse-pages)"
+      elsif !fm
+        errors << "#{rel(path)}: not a page (no layout, or published: false)"
+      elsif fm['permalink'] != permalink || fm['timelapse_id'] != item['copy_id']
+        errors << "#{rel(path)}: expected permalink #{permalink} and timelapse_id #{item['copy_id']} " \
+                  "(run ruby scripts/generate-timelapse-pages)"
+      end
+    end
+    %w[asset poster].each do |field|
+      next unless item[field] # the poster is optional
+      file = File.join(ROOT, item[field].to_s.delete_prefix('/'))
+      errors << "timelapses.yml: #{id}: #{field} not found: #{item[field]}" unless File.file?(file)
+    end
+  end
+end
+
 # Build per-realm roots from source pages + layouts.
 realms = []
 realms << {
   name: 'site',
   catalog_dir: LOCALE_ROOT,
-  roots: Dir[File.join(ROOT, '*.md')] +
-         Dir[File.join(ROOT, 'timelapses', '**', '*.md')] +
-         [File.join(ROOT, '_layouts', 'default.html')],
+  roots: pages.keys + [File.join(ROOT, '_layouts', 'default.html')],
 }
 
 realms.each do |realm|

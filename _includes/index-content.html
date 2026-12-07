@@ -5,7 +5,7 @@
 
   {% include nav.html %}
 
-  <main class="em-main">
+  <main id="main" class="em-main" tabindex="-1">
 
     <!-- HERO -->
     <section class="em-hero">
@@ -19,7 +19,7 @@
             </h1>
             <p class="em-hero__lead">{{ t.hero_lead }}</p>
             <div class="em-hero__cta">
-              <a href="mailto:contact@scitekno.com.br" class="em-btn em-btn--solid">{{ t.hero_cta }}</a>
+              <a href="mailto:contact@scitekno.com.br?subject={{ t.contact_subject | uri_escape }}" class="em-btn em-btn--solid" data-goatcounter-click="contact-email-hero" data-goatcounter-title="hero">{{ t.hero_cta }}</a>
               <a href="#features" class="em-btn em-btn--ghost">{{ t.nav_features }}</a>
             </div>
           </div>
@@ -55,18 +55,8 @@
                 </g>
               </svg>
               <div class="em-chiprow">
-                <div class="em-chip">
-                  <div class="em-chip__num"><em>{{ t.eo_stat_1_number }}</em></div>
-                  <span class="em-chip__label">{{ t.eo_stat_1_label }}</span>
-                </div>
-                <div class="em-chip">
-                  <div class="em-chip__num"><em>{{ t.eo_stat_2_number }}</em></div>
-                  <span class="em-chip__label">{{ t.eo_stat_2_label }}</span>
-                </div>
-                <div class="em-chip">
-                  <div class="em-chip__num"><em>{{ t.eo_stat_3_number }}</em></div>
-                  <span class="em-chip__label">{{ t.eo_stat_3_label }}</span>
-                </div>
+                {%- assign stats_variant = "chip" %}
+                {% include stats-items.html %}
               </div>
             </div>
           </div>
@@ -169,25 +159,16 @@
           <h2 class="em-section__title">{{ t.stats_title }}</h2>
         </div>
         <div class="row g-4 justify-content-center text-center">
-          <div class="col-6 col-md-4 col-lg-3">
-            <div class="em-stat">
-              <div class="em-stat__num"><em>{{ t.eo_stat_1_number }}</em></div>
-              <span class="em-stat__label">{{ t.eo_stat_1_label }}</span>
-            </div>
-          </div>
-          <div class="col-6 col-md-4 col-lg-3">
-            <div class="em-stat">
-              <div class="em-stat__num"><em>{{ t.eo_stat_2_number }}</em></div>
-              <span class="em-stat__label">{{ t.eo_stat_2_label }}</span>
-            </div>
-          </div>
-          <div class="col-6 col-md-4 col-lg-3">
-            <div class="em-stat">
-              <div class="em-stat__num"><em>{{ t.eo_stat_3_number }}</em></div>
-              <span class="em-stat__label">{{ t.eo_stat_3_label }}</span>
-            </div>
-          </div>
+          {%- assign stats_variant = "stat" %}
+          {% include stats-items.html %}
         </div>
+        {%- comment %} The "as of" sentence shows only once _data/stats.yml has a date. {% endcomment %}
+        {%- assign stats_as_of = site.data.stats.as_of | default: false %}
+        {%- if stats_as_of %}
+          {%- capture stats_as_of_time %}<time datetime="{{ stats_as_of | date: '%Y-%m-%d' }}">{{ stats_as_of | date: t.stats_as_of_date_format }}</time>{% endcapture %}
+          {%- assign stats_as_of_text = t.stats_as_of | replace: '{date}', stats_as_of_time | append: ' ' %}
+        {%- endif %}
+        <p class="em-stats__note">{{ stats_as_of_text }}{{ t.stats_source }}</p>
       </div>
     </section>
 
@@ -205,13 +186,9 @@
       </div>
     </section>
 
-    <!-- CTA -->
-    <section id="contact" class="em-cta">
-      <p class="em-eyebrow em-cta__eyebrow">{{ t.cta_eyebrow }}</p>
-      <h2 class="em-cta__title">{{ t.cta_title }}</h2>
-      <p class="em-cta__text">{{ t.cta_text }}</p>
-      <a href="mailto:contact@scitekno.com.br" class="em-btn em-btn--solid">{{ t.hero_cta }}</a>
-    </section>
+    <!-- CONTACT -->
+    {%- assign contact_placement = "home" %}
+    {% include contact-section.html %}
 
   </main>
 

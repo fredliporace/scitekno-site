@@ -93,3 +93,19 @@ ruby scripts/prepare-holomap video_holomap_pansharpened.html assets/holomaps/are
 Then point the item's `asset` in `_data/timelapses.yml` at the generated file
 (e.g. `assets/holomaps/arena_baixada_cb4_pan10.html`) and rebuild. The exported source
 files are not versioned — they are only the format you receive when adding a new timelapse.
+
+### Posters (optional)
+
+Without a poster, the detail page embeds the export directly, as described above. With one, it
+shows the first frame and a "Load interactive timelapse · N MB" button, loads the export only
+on click, and the gallery tile gets a thumbnail. To add or refresh posters after
+`prepare-holomap`:
+
+```bash
+npm install --prefix /tmp/holomap-tools sharp    # once, outside the repo
+NODE_PATH=/tmp/holomap-tools/node_modules node scripts/holomap-posters [copy_id ...]
+```
+
+It writes `assets/images/timelapses/<slug>.webp` and fills in `poster`, `poster_width`,
+`poster_height` and `size_mb` for the item in `_data/timelapses.yml`. Re-run it after
+re-exporting a HoloMap, so `size_mb` stays right.

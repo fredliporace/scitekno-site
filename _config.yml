@@ -33,11 +33,16 @@ defaults:
       path: "assets/holomaps"
     values:
       sitemap: false
+# Setting `exclude:` replaces Jekyll's default list, so the defaults we rely on are repeated here
+# (vendor/: gems installed by CI's bundler-cache; node_modules/: npm tools).
 exclude:
   - scripts
   - Gemfile
   - Gemfile.lock
+  - vendor
+  - node_modules
   - wrangler.jsonc
+  - lighthouserc.json
   - README.md
   - CLAUDE.md
   - REVIEW.md

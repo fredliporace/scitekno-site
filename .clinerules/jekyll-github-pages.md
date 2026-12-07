@@ -5,6 +5,8 @@
 - Before serving the pages with jekyll check if the server is already
   running with `ps aux | grep jekyll`. If the server is running then use port 4000 to check
   the current site status, do not restart the jekyll server.
+  Port 4000 serves the main checkout only: inside a worktree, use `scripts/wt` instead (see
+  "Parallel work in worktrees").
 - Always use Bundler: `bundle install`, then
   `bundle exec jekyll serve --livereload --host 0.0.0.0 --port 4000` (port 4000 forwarded).
 - Never run `jekyll`/`gem` with `sudo`; use the devcontainer.
@@ -17,8 +19,11 @@
 
 ## GitHub Pages / deploy constraints
 
-- This site deploys via **native GitHub Pages push-to-deploy** (no Actions workflow).
-  Settings → Pages → Build and deployment → Source: **Deploy from a branch** → `main` → `/root`.
+- This site deploys via **native GitHub Pages push-to-deploy** from `main` (no Actions *deploy*
+  workflow). Settings → Pages → Build and deployment → Source: **Deploy from a branch** → `main` → `/root`.
+- A check-only workflow (`.github/workflows/checks.yml`) runs on pull requests (and pushes to
+  `dev`); it never deploys. It must pass before merging to `main`. Do not turn it into a deploy
+  workflow without changing this section first.
 - The `CNAME` file at the repo root sets the custom domain `scitekno.com.br`; with a custom
   domain `baseurl` is normally `""` unless the site is later served from a subpath.
 - Only the `github-pages` gem is used (Jekyll pinned to 3.10.0). **Do NOT add plugins that
@@ -27,7 +32,8 @@
   `bundle install`; keep the local Gemfile in sync with what GitHub Pages provides so local
   and deployed environments match (this avoids `Liquid syntax error: Unknown tag` failures).
 - GitHub Pages publishes root `.md` files even without front matter. Add new repo-only files
-  (docs, tool config) to `exclude:` in `_config.yml`.
+  (docs, tool config) to `exclude:` in `_config.yml`. Setting `exclude:` replaces Jekyll's
+  default list, so keep `vendor` and `node_modules` in it (CI installs gems into `vendor/bundle`).
 
 ## Source organization (Jekyll conventions)
 
@@ -43,6 +49,29 @@
 - Site redesign experiments are developed on their own git branches. When an experiment is
   finished it is merged into `main`. There is no longer an in-repo sandbox/experiment
   directory structure — all work happens directly against the site source on a branch.
+
+## Parallel work in worktrees (`scripts/wt`)
+
+- Independent changes (e.g. `REVIEW.md` items in the same wave) can be built in parallel, each
+  in its own git worktree on branch `wt/<slug>`, created from `review/site`:
+  `scripts/wt new <slug>`. Worktrees live in `~/worktrees/scitekno-site/<slug>`, outside the
+  main checkout (`/workspaces/scitekno-site`). `~` is not a mounted volume, so commit before a
+  container rebuild.
+- Each worktree has its own preview server on its own port (4001–4019, LiveReload on
+  35730–35748); `scripts/wt list` shows the URLs. If a preview doesn't open outside the
+  container, `scripts/wt open` forwards its port through VS Code. Inside a worktree, use
+  `scripts/wt serve | restart | stop | log`, never the port-4000 server.
+  `scripts/wt restart` is the clean restart required after plugin/routing/i18n changes.
+- `REVIEW.md` exists only in the main checkout. From a worktree, read it at
+  `/workspaces/scitekno-site/REVIEW.md`; never copy it into the worktree or edit it there.
+  Status updates are made in the main checkout once the branch is merged.
+- Commit on `wt/<slug>` only. Run the quality checks below inside the worktree before handing
+  it over for review.
+- Merging happens from the main checkout, after the preview has been checked:
+  `scripts/wt merge <slug>` (`--no-ff` into the base, then `check-locales` and a production
+  build), then `scripts/wt rm <slug>`, then `scripts/wt sync <other>` for each remaining worktree.
+- Parallel branches share the locale catalogs: add new keys next to the related existing keys,
+  never at the end of the file, so merges don't conflict.
 
 ## i18n — data-driven, plugin-free (HARD CONSTRAINT)
 
@@ -82,6 +111,11 @@
 - Use relative URLs / `{{ site.baseurl }}` so links work under any baseurl or language subpath.
 - Keep Google Fonts `<link>` in the layout `<head>`.
 - Respect `prefers-reduced-motion` for animations.
+- Asset budget: no newly committed file over 5 MB, and every page under 1.5 MB transferred before
+  user interaction (Lighthouse `total-byte-weight`, a warning in CI). The existing HoloMap exports
+  (6.6–22.4 MB) are grandfathered until they are replaced by a frames-plus-viewer format. A new
+  HoloMap should get a poster (`scripts/holomap-posters`), so its detail page loads only the image
+  until the visitor asks for the interactive view.
 - When adding centered content blocks (animations, widgets, hero elements), always use explicit
   centering: `margin: X auto Y` for block elements, or Bootstrap utilities like
   `justify-content-center` / `text-center`. Do not rely on parent container alignment alone
@@ -91,7 +125,9 @@
 ## Quality / checks
 
 - Validate YAML (`_config.yml`, `_data/*.yml`) and front matter before committing.
-- `bundle exec jekyll build` must be clean (no errors/warnings) before pushing.
+- `bundle exec jekyll build` must be clean (no errors/warnings) before pushing. The only allowed
+  stderr line is the github-pages gem's notice "To use retry middleware with Faraday v2.0+,
+  install `faraday-retry` gem"; CI fails on anything else.
 - `markdownlint` on `.md` files (extension installed in devcontainer).
 - Run `ruby scripts/check-locales` to confirm locale key parity (`_data/locales/{en,pt-BR}.yml`).
 - **Before finishing ANY task**, the VS Code Problems tab must show no issues for repo files.
@@ -103,6 +139,22 @@
     confirm the Problems tab is empty for the files you edited.
   - Ignored files are listed in `.markdownlint-cli2.jsonc` (`REVIEW.md`, `_site/`, `.kilo/`
     and anything git-ignored). Add private or generated markdown there, not per-file disables.
+- `ruby scripts/check-locales` also fails when a page has no language twin under the mirrored
+  permalink (except pages with `noindex: true`, like the 404 page), when a `_data/timelapses.yml`
+  item lacks its detail pages, asset or (if set) poster file, and when a locale value has
+  leading/trailing whitespace. Repo docs (`.md` without `layout:`, or `published: false`) are skipped.
+- CI (`.github/workflows/checks.yml`) runs, in order: `JEKYLL_ENV=production bundle exec jekyll build`,
+  `ruby scripts/check-locales`, `ruby scripts/lint-markdown`, html-proofer and Lighthouse CI.
+  Run the last two locally after a production build:
+  - html-proofer (not in the Gemfile; install it with
+    `gem install html-proofer -v '~> 5.0' --no-document`, no `sudo`):
+    `htmlproofer _site --disable-external --checks Links,Images,Scripts,OpenGraph --ignore-files '/assets\/holomaps\//' --swap-urls '^https\://scitekno\.com\.br/:/'`
+    (no Favicon check until the site has a favicon).
+  - Lighthouse CI: `npx --yes @lhci/cli@0.16.1 autorun` (config in `lighthouserc.json`, tests the
+    static `_site`). It needs Chrome/Chromium, which the devcontainer lacks: set `CHROME_PATH`,
+    or rely on the CI run. Accessibility and SEO below 0.95 fail it.
+  - Keep the commands here, in `README.md` and in the workflow in step.
+- `.github/workflows/links-weekly.yml` checks external links weekly; it never blocks pull requests.
 
 ## Review backlog (`REVIEW.md`)
 
@@ -116,8 +168,9 @@
     saying how it was verified.
 - If only part of an item is done, or the user has to do a step (e.g. a GitHub setting), leave it
   Open and say what remains. Mark it done once the user confirms.
-- After changing `REVIEW.md`, run `scripts/backup-private`. If it fails because there is no GitHub
-  login, ask the user to run it.
+- After changing `REVIEW.md`, run `scripts/backup-private -m "<message>"`. Always ask the user for
+  the commit message first and pass it unchanged; never write one yourself. If it fails because
+  there is no GitHub login, ask the user to run it.
 
 ## Secrets & git
 

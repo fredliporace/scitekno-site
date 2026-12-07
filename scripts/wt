@@ -1,0 +1,250 @@
+#!/usr/bin/env bash
+# Work on several changes in parallel, each in its own git worktree with its own preview URL.
+#
+# Usage: scripts/wt <command> [slug]
+#   new <slug> [base]     create branch wt/<slug> from base (default: review/site) in
+#                         $WT_ROOT/<slug> and start its preview server
+#   list                  worktrees with branch, URL, server state, commits ahead, uncommitted files
+#   serve [slug]          start the preview server from a clean build (no-op if running)
+#   restart [slug]        stop, then serve (clean build): use after plugin/routing/i18n changes
+#   stop [slug]           stop the preview server
+#   open [slug]           open the preview in your browser through VS Code, which also forwards
+#                         the port to your machine (all running previews when no slug is given)
+#   log [slug]            follow the preview server's log
+#   sync [slug]           merge the base branch into wt/<slug>, to pick up work merged since
+#   merge <slug>          from the main checkout: merge wt/<slug> into its base (--no-ff), then
+#                         run check-locales and a production build
+#   rm <slug> [--force]   stop the server, remove the worktree and delete the branch
+#                         (refuses unmerged or uncommitted work unless --force)
+#
+# The slug may be left out when the command runs inside a worktree.
+#
+# Worktrees live in $WT_ROOT (default ~/worktrees/<repo>), outside the main checkout, so the
+# port-4000 server, markdownlint and check-locales never see them. Each one is served at
+# http://localhost:<port>/ with a port from 4001-4019 and LiveReload on port + 31729
+# (35730-35748). The ports and the base branch are kept in the worktree's own git dir.
+# ~ is not a mounted volume: commit work on the branch before rebuilding the container.
+set -euo pipefail
+
+common=$(git rev-parse --path-format=absolute --git-common-dir)
+main=$(dirname "$common")
+repo=$(basename "$main")
+WT_ROOT=${WT_ROOT:-$HOME/worktrees/$repo}
+DEFAULT_BASE=${WT_BASE:-review/site}
+PORT_MIN=4001
+PORT_MAX=4019
+LR_OFFSET=31729
+
+die() { echo "wt: $*" >&2; exit 1; }
+usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
+
+slug_of() {
+  local s=${1:-}
+  if [ -z "$s" ]; then
+    case "$PWD/" in
+      "$WT_ROOT"/?*) s=${PWD#"$WT_ROOT"/}; s=${s%%/*} ;;
+      *) die "give a slug, or run this inside a worktree under $WT_ROOT" ;;
+    esac
+  fi
+  [[ $s =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "slug must be lowercase letters, digits and '-': $s"
+  echo "$s"
+}
+
+path_of() { echo "$WT_ROOT/$1"; }
+gitdir_of() { git -C "$(path_of "$1")" rev-parse --path-format=absolute --git-dir; }
+require_wt() {
+  [ -e "$(path_of "$1")/.git" ] || die "no worktree '$1' in $WT_ROOT (scripts/wt list)"
+}
+base_of() { cat "$(gitdir_of "$1")/wt-base" 2>/dev/null || echo "$DEFAULT_BASE"; }
+port_of() { cat "$(gitdir_of "$1")/wt-port"; }
+
+listening() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+
+alloc_port() {
+  local used p
+  used=$(cat "$common"/worktrees/*/wt-port 2>/dev/null || true)
+  for ((p = PORT_MIN; p <= PORT_MAX; p++)); do
+    grep -qx "$p" <<<"$used" && continue
+    listening "$p" && continue
+    listening $((p + LR_OFFSET)) && continue
+    echo "$p"; return
+  done
+  die "no free port in $PORT_MIN-$PORT_MAX: remove a worktree first"
+}
+
+server_pid() {
+  local f pid
+  f="$(gitdir_of "$1")/wt-jekyll.pid"
+  [ -f "$f" ] || return 1
+  pid=$(cat "$f")
+  kill -0 "$pid" 2>/dev/null || { rm -f "$f"; return 1; }
+  echo "$pid"
+}
+
+cmd_serve() {
+  local slug path gd port lr pid log i
+  slug=$(slug_of "${1:-}"); require_wt "$slug"
+  path=$(path_of "$slug"); gd=$(gitdir_of "$slug"); port=$(port_of "$slug"); lr=$((port + LR_OFFSET))
+  if pid=$(server_pid "$slug"); then
+    echo "$slug: already running (pid $pid) at http://localhost:$port/"; return
+  fi
+  listening "$port" && die "port $port is taken by another process"
+  log="$gd/wt-jekyll.log"
+  # Clean build: watch mode never deletes orphaned files from _site.
+  rm -rf "$path/_site" "$path/.jekyll-cache" "$path/.jekyll-metadata" "$gd/wt-jekyll.pid"
+  # Own session (so stop can kill the whole group); the leader records its pid, then becomes jekyll.
+  (cd "$path" && WT_PIDFILE="$gd/wt-jekyll.pid" setsid -f bash -c \
+    'echo $$ >"$WT_PIDFILE"; exec bundle exec jekyll serve "$@"' wt-serve \
+    --livereload --livereload-port "$lr" --host 0.0.0.0 --port "$port" >"$log" 2>&1 </dev/null)
+  for ((i = 0; i < 20; i++)); do [ -s "$gd/wt-jekyll.pid" ] && break; sleep 0.1; done
+  for ((i = 0; i < 120; i++)); do
+    grep -q 'Server running' "$log" 2>/dev/null && break
+    server_pid "$slug" >/dev/null || { tail -n 30 "$log" >&2; die "$slug: server exited"; }
+    sleep 0.5
+  done
+  grep -q 'Server running' "$log" || { tail -n 30 "$log" >&2; die "$slug: server did not start in 60 s"; }
+  if grep -qiE '^\s*(warning|error)' "$log"; then
+    echo "$slug: build printed warnings or errors:" >&2
+    grep -iE '^\s*(warning|error)' "$log" >&2
+  fi
+  echo "$slug: http://localhost:$port/  (branch wt/$slug, $path)"
+}
+
+cmd_stop() {
+  local slug pid i
+  slug=$(slug_of "${1:-}"); require_wt "$slug"
+  pid=$(server_pid "$slug") || { echo "$slug: not running"; return; }
+  kill -TERM -- "-$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
+  for ((i = 0; i < 20; i++)); do kill -0 "$pid" 2>/dev/null || break; sleep 0.25; done
+  kill -0 "$pid" 2>/dev/null && { kill -KILL -- "-$pid" 2>/dev/null || kill -KILL "$pid"; }
+  rm -f "$(gitdir_of "$slug")/wt-jekyll.pid"
+  echo "$slug: stopped"
+}
+
+cmd_new() {
+  local slug base path gd port dirty
+  [ -n "${1:-}" ] || die "usage: scripts/wt new <slug> [base]"
+  slug=$(slug_of "$1"); base=${2:-$DEFAULT_BASE}; path=$(path_of "$slug")
+  [ -e "$path" ] && die "$path already exists"
+  git -C "$main" rev-parse --verify -q "refs/heads/wt/$slug" >/dev/null && die "branch wt/$slug already exists"
+  git -C "$main" rev-parse --verify -q "$base^{commit}" >/dev/null || die "unknown base: $base"
+  port=$(alloc_port)
+  mkdir -p "$WT_ROOT"
+  git -C "$main" worktree add -q -b "wt/$slug" "$path" "$base"
+  gd=$(gitdir_of "$slug")
+  echo "$port" >"$gd/wt-port"
+  echo "$base" >"$gd/wt-base"
+  dirty=$(git -C "$main" status --porcelain --untracked-files=no)
+  if [ -n "$dirty" ] && [ "$(git -C "$main" symbolic-ref -q --short HEAD)" = "$base" ]; then
+    echo "Note: uncommitted changes in the main checkout are not in the new worktree:" >&2
+    echo "$dirty" >&2
+  fi
+  cmd_serve "$slug"
+}
+
+cmd_list() {
+  local d slug branch base port state ahead dirty pid
+  [ -d "$WT_ROOT" ] || { echo "No worktrees yet (scripts/wt new <slug>)."; return; }
+  printf '%-22s %-26s %-24s %-8s %5s %5s\n' SLUG BRANCH URL SERVER AHEAD DIRTY
+  for d in "$WT_ROOT"/*/; do
+    [ -e "$d/.git" ] || continue
+    slug=$(basename "$d")
+    branch=$(git -C "$d" symbolic-ref -q --short HEAD || echo detached)
+    base=$(base_of "$slug"); port=$(port_of "$slug" 2>/dev/null || echo '?')
+    if pid=$(server_pid "$slug"); then state=up; else state=down; fi
+    ahead=$(git -C "$d" rev-list --count "$base..HEAD" 2>/dev/null || echo '?')
+    dirty=$(git -C "$d" status --porcelain | wc -l)
+    printf '%-22s %-26s %-24s %-8s %5s %5s\n' "$slug" "$branch" "http://localhost:$port/" "$state" "$ahead" "$dirty"
+  done
+}
+
+cmd_open() {
+  local slug d url
+  [ -n "${BROWSER:-}" ] || die "no \$BROWSER: run this from a VS Code terminal, or forward the port in the Ports panel"
+  if [ -z "${1:-}" ] && [[ "$PWD/" != "$WT_ROOT"/?* ]]; then
+    for d in "$WT_ROOT"/*/; do
+      [ -e "$d/.git" ] || continue
+      slug=$(basename "$d")
+      server_pid "$slug" >/dev/null && cmd_open "$slug"
+    done
+    return 0
+  fi
+  slug=$(slug_of "${1:-}"); require_wt "$slug"
+  server_pid "$slug" >/dev/null || die "$slug: not running (scripts/wt serve $slug)"
+  url="http://localhost:$(port_of "$slug")/"
+  # VS Code's helper forwards the port to the host and opens the host's default browser.
+  "$BROWSER" "$url" >/dev/null 2>&1 || die "$slug: could not open $url"
+  echo "$slug: opened $url"
+}
+
+cmd_log() {
+  local slug
+  slug=$(slug_of "${1:-}"); require_wt "$slug"
+  exec tail -n 40 -f "$(gitdir_of "$slug")/wt-jekyll.log"
+}
+
+cmd_sync() {
+  local slug path base
+  slug=$(slug_of "${1:-}"); require_wt "$slug"; path=$(path_of "$slug"); base=$(base_of "$slug")
+  [ -z "$(git -C "$path" status --porcelain --untracked-files=no)" ] ||
+    die "$slug has uncommitted changes: commit them first"
+  git -C "$path" merge --no-edit "$base"
+  echo "$slug: up to date with $base (run 'scripts/wt restart $slug' if it changed _config.yml or plugins)"
+}
+
+cmd_merge() {
+  local slug path base branch cur out
+  [ -n "${1:-}" ] || die "usage: scripts/wt merge <slug>"
+  slug=$(slug_of "$1"); require_wt "$slug"; path=$(path_of "$slug"); base=$(base_of "$slug"); branch="wt/$slug"
+  [ -z "$(git -C "$path" status --porcelain --untracked-files=no)" ] ||
+    die "$slug has uncommitted changes: commit them on $branch first"
+  cur=$(git -C "$main" symbolic-ref -q --short HEAD || true)
+  [ "$cur" = "$base" ] || die "the main checkout is on '$cur', not '$base': switch it to $base first"
+  [ "$(git -C "$main" rev-list --count "$base..$branch")" -gt 0 ] || die "$branch has nothing to merge"
+  git -C "$main" merge --no-ff --no-edit "$branch"
+  echo "Checking the merged $base..."
+  (cd "$main" && ruby scripts/check-locales) || echo "wt: check-locales FAILED after merging $branch" >&2
+  out=$(mktemp -d)
+  if (cd "$main" && JEKYLL_ENV=production bundle exec jekyll build -q -d "$out") 2>&1 |
+      grep -iE 'warn|error'; then
+    echo "wt: the production build printed warnings or errors (above)" >&2
+  else
+    echo "Production build clean."
+  fi
+  rm -rf "$out"
+  echo "Merged $branch into $base. The port-4000 server shows it now."
+  echo "Next: mark the item in REVIEW.md, 'scripts/wt rm $slug', and 'scripts/wt sync' the other worktrees."
+}
+
+cmd_rm() {
+  local slug path force=
+  [ -n "${1:-}" ] || die "usage: scripts/wt rm <slug> [--force]"
+  slug=$(slug_of "$1"); [ "${2:-}" = --force ] && force=1
+  require_wt "$slug"; path=$(path_of "$slug")
+  cmd_stop "$slug" >/dev/null
+  if [ -z "$force" ]; then
+    git -C "$main" merge-base --is-ancestor "wt/$slug" "$(base_of "$slug")" ||
+      die "wt/$slug is not merged into $(base_of "$slug"): merge it, or use --force to discard it"
+    git -C "$main" worktree remove "$path"
+    git -C "$main" branch -q -d "wt/$slug"
+  else
+    git -C "$main" worktree remove --force "$path"
+    git -C "$main" branch -q -D "wt/$slug"
+  fi
+  echo "$slug: removed (worktree and branch wt/$slug)"
+}
+
+case ${1:-} in
+  new) shift; cmd_new "$@" ;;
+  list | ls) cmd_list ;;
+  serve) shift; cmd_serve "$@" ;;
+  restart) shift; cmd_stop "$@"; cmd_serve "$@" ;;
+  stop) shift; cmd_stop "$@" ;;
+  open) shift; cmd_open "$@" ;;
+  log) shift; cmd_log "$@" ;;
+  sync) shift; cmd_sync "$@" ;;
+  merge) shift; cmd_merge "$@" ;;
+  rm) shift; cmd_rm "$@" ;;
+  -h | --help | help | '') usage ;;
+  *) usage >&2; exit 1 ;;
+esac

@@ -33,13 +33,38 @@
                 <a href="/{% if page.lang == 'pt-BR' %}pt-BR/{% endif %}timelapses/" class="em-btn em-btn--ghost">{{ t.nav_timelapses }}</a>
               </div>
             </div>
+            {% comment %}
+              Click-to-load: the export is several MB plus the Bokeh/Panel JS, so the page shows a poster
+              (the first frame, scripts/holomap-posters) and creates the iframe only on click.
+              Without JS the export can't render anyway (it is a Bokeh page), so the button stays disabled
+              and the poster is shown as a still image; the script below enables it.
+            {% endcomment %}
+            {% if page.lang == 'pt-BR' %}{% assign size = item.size_mb | replace: '.', ',' %}{% else %}{% assign size = item.size_mb %}{% endif %}
             <div class="em-holomap">
-              <iframe
-                class="em-holomap__frame"
-                src="{{ site.baseurl }}/{{ item.asset }}"
-                title="{{ t[title_key] }}"
-                loading="lazy"></iframe>
+              <button type="button" class="em-holomap__poster" disabled
+                      data-src="{{ site.baseurl }}/{{ item.asset }}"
+                      data-title="{{ t[title_key] | escape }}">
+                <img class="em-holomap__img" src="{{ site.baseurl }}/{{ item.poster }}"
+                     alt="{{ t[title_key] | escape }}"
+                     width="{{ item.poster_width }}" height="{{ item.poster_height }}" decoding="async">
+                <span class="em-btn em-btn--solid em-holomap__load">{{ t.timelapses_load }} <span class="em-holomap__size">· {{ size }}&nbsp;MB</span></span>
+              </button>
             </div>
+            <script>
+              (function () {
+                document.querySelectorAll('.em-holomap__poster').forEach(function (b) {
+                  b.disabled = false;
+                  b.addEventListener('click', function () {
+                    var f = document.createElement('iframe');
+                    f.className = 'em-holomap__frame';
+                    f.src = b.getAttribute('data-src');
+                    f.title = b.getAttribute('data-title');
+                    b.replaceWith(f);
+                    f.focus();
+                  });
+                });
+              })();
+            </script>
           </div>
         {% endif %}
       </div>

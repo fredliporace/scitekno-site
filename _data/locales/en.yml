@@ -43,6 +43,7 @@ timelapses_neoquimica_arena_desc: "Neo Química Arena (São Paulo-SP) from CBERS
 timelapses_vicente_lopez_platense_title: "Vicente López · CBERS-4A WPM"
 timelapses_vicente_lopez_platense_desc: "Estadio Ciudad de Vicente López (Platense), Buenos Aires, Argentina, from CBERS-4A WPM XS-PANSHARPENED imagery."
 timelapses_instructions: "Drag the timeline slider to step through each scene."
+timelapses_load: "Load interactive timelapse"
 
 more_title: "Go deeper"
 more_text: "Example timelapses from improved CBERS-4 and CBERS-4A imagery."

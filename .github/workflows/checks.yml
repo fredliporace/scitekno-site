@@ -1,0 +1,82 @@
+# Check-only workflow: it never deploys. Production is published by the native GitHub Pages
+# build from `main` (Settings > Pages > Deploy from a branch); Cloudflare builds branch previews.
+# Run the same steps locally: see "CI checks" in README.md.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Ruby from .ruby-version; gems from Gemfile.lock, installed into vendor/bundle and cached.
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          bundler-cache: true
+
+      # scripts/lint-markdown (markdownlint-cli2) needs Node >= 22.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Jekyll build (production, no warnings)
+        env:
+          JEKYLL_ENV: production
+        run: |
+          log="$RUNNER_TEMP/jekyll-stderr.log"
+          bundle exec jekyll build 2> "$log" || { cat "$log" >&2; exit 1; }
+          cat "$log" >&2
+          # Jekyll prints warnings on stderr. The github-pages gem always prints a Faraday notice
+          # ("install `faraday-retry` gem"); any other stderr line fails the step.
+          if grep -v 'faraday-retry' "$log"; then
+            echo "::error::jekyll build printed warnings (above)"
+            exit 1
+          fi
+
+      - name: Locale catalogs, page twins and timelapse data
+        run: ruby scripts/check-locales
+
+      - name: Markdown lint
+        run: ruby scripts/lint-markdown
+
+      # Internal links, images, scripts and Open Graph URLs. Absolute links to the site's own domain
+      # (canonical, hreflang, og:image) are checked as internal paths. The HoloMap exports are
+      # third-party generated pages, so they are skipped. No Favicon check until the site has one.
+      - name: html-proofer (internal)
+        run: |
+          gem install html-proofer -v '~> 5.0' --no-document
+          htmlproofer _site \
+            --disable-external \
+            --checks Links,Images,Scripts,OpenGraph \
+            --ignore-files '/assets\/holomaps\//' \
+            --swap-urls '^https\://scitekno\.com\.br/:/'
+
+      # Scores pages of the static build (lighthouserc.json): accessibility and SEO >= 0.95 fail
+      # the job; page weight over 1.5 MB is a warning.
+      - name: Lighthouse CI
+        run: npx --yes @lhci/cli@0.16.1 autorun
+
+      - name: Upload Lighthouse reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports
+          if-no-files-found: ignore
+          retention-days: 14

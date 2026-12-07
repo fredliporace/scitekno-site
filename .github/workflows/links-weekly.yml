@@ -1,0 +1,40 @@
+# Weekly external link check (link rot on data sources and CDNs). Never runs on pull requests,
+# so it can't block a merge; a failure shows up in the Actions tab and the scheduled-run email.
+name: links-weekly
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  external-links:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          bundler-cache: true
+
+      - name: Jekyll build
+        env:
+          JEKYLL_ENV: production
+        run: bundle exec jekyll build
+
+      # Internal links are already checked on every pull request (checks.yml), so failures here
+      # are external. The bare font preconnect hosts answer 404 by design; they are ignored.
+      - name: html-proofer (external links)
+        run: |
+          gem install html-proofer -v '~> 5.0' --no-document
+          htmlproofer _site \
+            --checks Links,Images,Scripts,OpenGraph \
+            --ignore-files '/assets\/holomaps\//' \
+            --swap-urls '^https\://scitekno\.com\.br/:/' \
+            --ignore-urls '/^https:\/\/fonts\.(googleapis|gstatic)\.com\/?$/'

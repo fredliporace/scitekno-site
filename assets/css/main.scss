@@ -259,7 +259,6 @@
 .em-contact__status{ margin: 0; font-size: 0.88rem; color: var(--em-green); }
 /* Reserve the line only when the script can fill it, so the hint doesn't jump. */
 .js .em-contact__status{ min-height: 1.6em; margin-top: 0.5rem; }
-.em-contact__hint{ margin: 0.4rem auto 0; font-size: 0.92rem; line-height: 1.6; color: var(--em-muted); }
 
 /* ---------- Footer ---------- */
 .em-footer{

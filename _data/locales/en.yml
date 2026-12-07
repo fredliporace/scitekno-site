@@ -90,7 +90,6 @@ contact_or_write: "Or write to"
 contact_copy: "Copy address"
 contact_copied: "Address copied to the clipboard."
 contact_copy_failed: "Couldn't copy automatically. The address is selected: copy it from there."
-contact_hint: "In your message, tell us your organization, the mission or sensor, and your timeline."
 
 eo_stat_3_label: "STAC items"
 

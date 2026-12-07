@@ -90,7 +90,6 @@ contact_or_write: "Ou escreva para"
 contact_copy: "Copiar endereço"
 contact_copied: "Endereço copiado para a área de transferência."
 contact_copy_failed: "Não foi possível copiar automaticamente. O endereço está selecionado: copie-o de lá."
-contact_hint: "Na mensagem, informe sua organização, a missão ou o sensor e o prazo do projeto."
 
 # Página EO Datasets
 eo_eyebrow: "Observação da Terra"

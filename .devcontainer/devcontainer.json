@@ -19,7 +19,12 @@
       ]
     }
   },
-  "forwardPorts": [4000],
+  // 4000: main checkout. 4001-4008 (+ LiveReload 35730-35737): the first worktree previews of
+  // scripts/wt, forwarded up front because VS Code doesn't always detect them on its own.
+  "forwardPorts": [
+    4000, 4001, 4002, 4003, 4004, 4005, 4006, 4007, 4008,
+    35730, 35731, 35732, 35733, 35734, 35735, 35736, 35737
+  ],
   "portsAttributes": {
     "4000": { "label": "Jekyll serve" },
     // scripts/wt: one preview server per worktree, plus its LiveReload port

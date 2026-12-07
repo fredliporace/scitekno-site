@@ -8,6 +8,8 @@
 #   serve [slug]          start the preview server from a clean build (no-op if running)
 #   restart [slug]        stop, then serve (clean build): use after plugin/routing/i18n changes
 #   stop [slug]           stop the preview server
+#   open [slug]           open the preview in your browser through VS Code, which also forwards
+#                         the port to your machine (all running previews when no slug is given)
 #   log [slug]            follow the preview server's log
 #   sync [slug]           merge the base branch into wt/<slug>, to pick up work merged since
 #   merge <slug>          from the main checkout: merge wt/<slug> into its base (--no-ff), then
@@ -156,6 +158,25 @@ cmd_list() {
   done
 }
 
+cmd_open() {
+  local slug d url
+  [ -n "${BROWSER:-}" ] || die "no \$BROWSER: run this from a VS Code terminal, or forward the port in the Ports panel"
+  if [ -z "${1:-}" ] && [[ "$PWD/" != "$WT_ROOT"/?* ]]; then
+    for d in "$WT_ROOT"/*/; do
+      [ -e "$d/.git" ] || continue
+      slug=$(basename "$d")
+      server_pid "$slug" >/dev/null && cmd_open "$slug"
+    done
+    return 0
+  fi
+  slug=$(slug_of "${1:-}"); require_wt "$slug"
+  server_pid "$slug" >/dev/null || die "$slug: not running (scripts/wt serve $slug)"
+  url="http://localhost:$(port_of "$slug")/"
+  # VS Code's helper forwards the port to the host and opens the host's default browser.
+  "$BROWSER" "$url" >/dev/null 2>&1 || die "$slug: could not open $url"
+  echo "$slug: opened $url"
+}
+
 cmd_log() {
   local slug
   slug=$(slug_of "${1:-}"); require_wt "$slug"
@@ -219,6 +240,7 @@ case ${1:-} in
   serve) shift; cmd_serve "$@" ;;
   restart) shift; cmd_stop "$@"; cmd_serve "$@" ;;
   stop) shift; cmd_stop "$@" ;;
+  open) shift; cmd_open "$@" ;;
   log) shift; cmd_log "$@" ;;
   sync) shift; cmd_sync "$@" ;;
   merge) shift; cmd_merge "$@" ;;

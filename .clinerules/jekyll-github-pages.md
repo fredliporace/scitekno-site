@@ -54,7 +54,8 @@
   main checkout (`/workspaces/scitekno-site`). `~` is not a mounted volume, so commit before a
   container rebuild.
 - Each worktree has its own preview server on its own port (4001–4019, LiveReload on
-  35730–35748); `scripts/wt list` shows the URLs. Inside a worktree, use
+  35730–35748); `scripts/wt list` shows the URLs. If a preview doesn't open outside the
+  container, `scripts/wt open` forwards its port through VS Code. Inside a worktree, use
   `scripts/wt serve | restart | stop | log`, never the port-4000 server.
   `scripts/wt restart` is the clean restart required after plugin/routing/i18n changes.
 - `REVIEW.md` exists only in the main checkout. From a worktree, read it at

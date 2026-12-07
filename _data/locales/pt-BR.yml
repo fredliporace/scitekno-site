@@ -19,6 +19,7 @@ lang_name_pt_br: "Português"
 nav_features: "Capacidades"
 nav_pipeline: "Pipeline"
 nav_timelapses: "Timelapses"
+skip_to_content: "Pular para o conteúdo"
 
 footer_tagline: "Pipelines de processamento de imagens de satélite e infraestrutura em nuvem para segmentos terrestres de observação da Terra."
 footer_explore: "Explorar"

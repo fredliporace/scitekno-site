@@ -19,6 +19,7 @@ lang_name_pt_br: "Português"
 nav_features: "Capabilities"
 nav_pipeline: "Pipeline"
 nav_timelapses: "Timelapses"
+skip_to_content: "Skip to content"
 
 footer_tagline: "Satellite image processing pipelines and cloud infrastructure for Earth observation ground segments."
 footer_explore: "Explore"

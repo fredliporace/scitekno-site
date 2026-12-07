@@ -85,12 +85,8 @@
     </section>
 
     <!-- CONTACT -->
-    <section id="contact" class="em-cta">
-      <p class="em-eyebrow em-cta__eyebrow">{{ t.cta_eyebrow }}</p>
-      <h2 class="em-cta__title">{{ t.cta_title }}</h2>
-      <p class="em-cta__text">{{ t.cta_text }}</p>
-      <a href="mailto:contact@scitekno.com.br" class="em-btn em-btn--solid">{{ t.hero_cta }}</a>
-    </section>
+    {%- assign contact_placement = "timelapse-detail" %}
+    {% include contact-section.html %}
 
   </main>
 

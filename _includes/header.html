@@ -2,6 +2,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 {% comment %} seo-tag emits the description, canonical, Open Graph, Twitter and JSON-LD; title=false keeps our own <title> {% endcomment %}
 {% seo title=false %}
+{% comment %} Pages that must stay out of search results (the 404 page) set `noindex: true` in their front matter. {% endcomment %}
+{% if page.noindex %}<meta name="robots" content="noindex">{% endif %}
 <title>{{ page.title }}</title>
 {% include hreflang.html %}
 <link rel="preconnect" href="https://fonts.googleapis.com">

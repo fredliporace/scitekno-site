@@ -1,0 +1,42 @@
+{% comment %}
+  The 404 page. GitHub Pages serves this one /404.html for every missing URL, in both
+  languages, so the message is shown once per language: each block reads its own catalog
+  (`t` is reassigned inside the loop), carries its own `lang` and links into its own
+  language subtree. The page itself is lang="en"; nav and footer follow page.lang.
+{% endcomment %}
+<div class="em-root">
+
+  {% include nav.html %}
+
+  <main id="main" class="em-main" tabindex="-1">
+
+    <section class="em-notfound">
+      <div class="container">
+        <h1 class="em-notfound__code em-grad-text">404</h1>
+        <div class="em-notfound__grid">
+          {% for lang in site.languages %}
+            {% assign t = site.data.locales[lang] %}
+            <div class="em-notfound__block" lang="{{ lang }}">
+              <h2 class="em-notfound__title">{{ t.notfound_title }}</h2>
+              <p class="em-notfound__text">{{ t.notfound_text }}</p>
+              <div class="em-notfound__cta">
+                <a href="/{% if lang == 'pt-BR' %}pt-BR/{% endif %}" class="em-btn em-btn--solid">{{ t.notfound_home }}</a>
+                <a href="/{% if lang == 'pt-BR' %}pt-BR/{% endif %}timelapses/" class="em-btn em-btn--ghost">{{ t.notfound_timelapses }}</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        {% comment %}
+          Target of the nav and footer "#contact" links, which every other page resolves to its contact section.
+          The loop above leaves `t` on the last language: reset it to the page's own (en) for the mail subject.
+        {% endcomment %}
+        {% assign t = site.data.locales[page.lang] | default: site.data.locales[site.default_lang] %}
+        <p id="contact" class="em-notfound__contact"><a href="mailto:contact@scitekno.com.br?subject={{ t.contact_subject | uri_escape }}" data-goatcounter-click="contact-email-404" data-goatcounter-title="404">contact@scitekno.com.br</a></p>
+      </div>
+    </section>
+
+  </main>
+
+  {% include footer.html %}
+
+</div>

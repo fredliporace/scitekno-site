@@ -24,6 +24,12 @@ skip_to_content: "Skip to content"
 footer_tagline: "Satellite image processing pipelines and cloud infrastructure for Earth observation ground segments."
 footer_explore: "Explore"
 
+# 404 page (shown in both languages on the same page)
+notfound_title: "Page not found"
+notfound_text: "The page you're looking for doesn't exist or has moved."
+notfound_home: "Go to the home page"
+notfound_timelapses: "See the timelapses"
+
 timelapses_eyebrow: "Timelapses"
 timelapses_title: "Earth from orbit, in motion"
 timelapses_lead: "A growing collection of satellite timelapses we've produced from public CBERS-4 and CBERS-4A imagery, processed for better radiometry and geometry."

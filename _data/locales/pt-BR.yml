@@ -24,6 +24,12 @@ skip_to_content: "Pular para o conteúdo"
 footer_tagline: "Pipelines de processamento de imagens de satélite e infraestrutura em nuvem para segmentos terrestres de observação da Terra."
 footer_explore: "Explorar"
 
+# Página 404 (exibida nos dois idiomas na mesma página)
+notfound_title: "Página não encontrada"
+notfound_text: "A página que você procura não existe ou foi movida."
+notfound_home: "Ir para a página inicial"
+notfound_timelapses: "Ver os timelapses"
+
 timelapses_eyebrow: "Timelapses"
 timelapses_title: "A Terra vista da órbita, em movimento"
 timelapses_lead: "Uma coleção crescente de timelapses de satélite produzidos a partir de imagens públicas CBERS-4 e CBERS-4A, processados para melhor radiometria e geometria."

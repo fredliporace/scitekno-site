@@ -142,11 +142,17 @@
 .em-sat{
   offset-path: path('M 40,190 C 150,60 410,70 520,150');
   offset-rotate: 0deg;
-  animation: em-transit 8s linear infinite;
+  /* Resting position: the top of the arc. Two full passes, then a slower final
+     pass that eases to a stop there (about 20 s in all), so the motion settles. */
+  offset-distance: 50%;
+  animation: em-transit 8s linear 2, em-park 4s ease-out 16s;
 }
 @keyframes em-transit{ 0% { offset-distance: 0%; } 100% { offset-distance: 100%; } }
-.em-radar__ring{ transform-origin: 120px 220px; animation: em-radar 4s ease-out infinite; }
+@keyframes em-park{ 0% { offset-distance: 0%; } 100% { offset-distance: 50%; } }
+/* Four pings, then the ring fades back in as a steady outline (its resting state). */
+.em-radar__ring{ transform-origin: 120px 220px; animation: em-radar 4s ease-out 4, em-settle .8s ease-out 16s; }
 @keyframes em-radar{ 0% { transform: scale(0.6); opacity: 0.6; } 100% { transform: scale(1.15); opacity: 0; } }
+@keyframes em-settle{ 0% { opacity: 0; } }
 
 .em-live{
   position: absolute; top: 1.2rem; right: 1.2rem; z-index: 2;
@@ -155,7 +161,7 @@
   color: var(--em-green); padding: 0.35rem 0.75rem; border-radius: 999px;
   background: rgba(111,224,184,0.08); border: 1px solid rgba(111,224,184,0.28);
 }
-.em-live .em-dot{ width: 7px; height: 7px; border-radius: 50%; background: var(--em-green); box-shadow: 0 0 10px rgba(111,224,184,0.8); animation: em-pulse 2.2s ease-in-out infinite; }
+.em-live .em-dot{ width: 7px; height: 7px; border-radius: 50%; background: var(--em-green); box-shadow: 0 0 10px rgba(111,224,184,0.8); animation: em-pulse 2.2s ease-in-out 4; }
 @keyframes em-pulse{ 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
 .em-chiprow{ display: flex; gap: 1rem; margin-top: 1.4rem; }
@@ -266,8 +272,32 @@
 .em-lang__active{ background: var(--em-grad); color: #071018; font-weight: 600; }
 
 /* ---------- Reveal on scroll ---------- */
-.em-reveal{ opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
-.em-reveal.is-visible{ opacity: 1; transform: none; }
+/* Hidden only when JS runs (the `js` class is set on <html> in the layout <head>),
+   so the content stays visible with JavaScript off. */
+.js .em-reveal{ opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
+.js .em-reveal.is-visible{ opacity: 1; transform: none; }
+
+/* ---------- Skip link ---------- */
+/* Off-screen until focused, then shown above the sticky nav (z-index 1020). */
+.em-skip{
+  position: fixed; top: 0.75rem; left: 0.75rem; z-index: 1090;
+  padding: 0.7rem 1.2rem; border-radius: 999px;
+  background: #EAF0FB; color: #060A13;
+  font-family: var(--em-font-sans); font-weight: 600; font-size: 0.95rem; text-decoration: none;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+  outline: 2px solid var(--em-cyan); outline-offset: 2px;
+}
+.em-skip:not(:focus){
+  width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.em-skip:hover, .em-skip:focus{ color: #060A13; }
+/* The skip target gets focus (tabindex="-1") only to move the reading position. */
+#main:focus{ outline: none; }
+
+/* ---------- In-page anchor targets ---------- */
+/* Keep jump targets clear of the sticky nav (about 4.7rem tall). */
+#main, section[id]{ scroll-margin-top: 5rem; }
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce){
@@ -275,7 +305,9 @@
   .em-feature, .em-step, .em-btn{ transition: none; }
   .em-feature:hover{ transform: none; }
   .em-btn--solid:hover{ transform: none; }
-  .em-reveal{ opacity: 1; transform: none; transition: none; }
+  .em-step:hover{ transform: none; }
+  .em-nav-toggle span{ transition: none; }
+  .js .em-reveal{ opacity: 1; transform: none; transition: none; }
 }
 
 /* ---------- Responsive ---------- */

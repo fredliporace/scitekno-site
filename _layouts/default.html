@@ -3,8 +3,12 @@
 <head>
 {% include header.html %}
 {% if page.url == '/' %}{% include lang-redirect.html %}{% endif %}
+{% comment %} Marks JS as available before first paint, so hidden-until-revealed styles apply only when the reveal script can run. {% endcomment %}
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
+{% assign t = site.data.locales[page.lang] | default: site.data.locales[site.default_lang] -%}
+<a class="em-skip" href="#main">{{ t.skip_to_content }}</a>
 
 {{ content }}
 

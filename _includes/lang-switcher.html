@@ -19,16 +19,16 @@
   {% endfor %}
 </div>
 <script>
-// Record a manual language choice so the auto-redirect (lang-redirect.html)
-// does not override it during this tab session.
+// Remember a manual language choice so the root redirect (lang-redirect.html)
+// follows it on later visits.
 (function () {
   var links = document.querySelectorAll('.em-lang a[data-lang]');
   for (var i = 0; i < links.length; i++) {
     links[i].addEventListener('click', function () {
       try {
-        sessionStorage.setItem('scitekno-lang', this.getAttribute('data-lang'));
+        localStorage.setItem('scitekno-lang', this.getAttribute('data-lang'));
       } catch (e) {
-        // sessionStorage unavailable: fall back to auto-detection.
+        // localStorage unavailable: the choice is not remembered.
       }
     });
   }

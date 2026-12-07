@@ -1,11 +1,10 @@
 <script>
-// Detect the browser's preferred language and route to it when supported.
-// Supported languages come from _config.yml (`site.languages`); current page
-// language comes from the page front matter (`page.lang`). Falls back to the
-// configured default language.
+// Send visitors who arrive at the site root to the home page in their language.
+// Only the root page includes this script (see _layouts/default.html), so links
+// to any other page, including /pt-BR/, always open as given. Supported and
+// default languages come from _config.yml.
 (function () {
   var SUPPORTED = {{ site.languages | jsonify }};
-  var CURRENT_LANG = {{ page.lang | default: site.default_lang | jsonify }};
   var DEFAULT_LANG = {{ site.default_lang | jsonify }};
 
   function normalize(lang) {
@@ -53,45 +52,24 @@
     return DEFAULT_LANG;
   }
 
-  function targetPath(lang) {
-    // Current pathname, with any existing /pt-BR prefix removed so we start
-    // from the root route for that page.
-    var stripped = window.location.pathname.replace(/^\/pt-br(\/|$)/i, '$1') || '/';
-    if (!stripped) {
-      stripped = '/';
-    }
-    if (lang === DEFAULT_LANG) {
-      return stripped;
-    }
-    // Target is a non-default supported language: re-prefix with its route
-    // (exact code casing, e.g. "pt-BR").
-    var route = '/' + lang + '/';
-    return route.slice(0, -1) + (stripped === '/' ? '/' : stripped);
+  // Arriving from another page on this site (e.g. the language switcher or the
+  // logo) means this page was asked for. This also covers browsers that block
+  // localStorage, where the switcher cannot save the choice.
+  if (document.referrer.indexOf(window.location.origin + '/') === 0) {
+    return;
   }
 
-  if (SUPPORTED.indexOf(CURRENT_LANG) === -1) {
-    CURRENT_LANG = DEFAULT_LANG;
-  }
-
-  // The language switcher stores an explicit manual choice in sessionStorage
-  // (per tab, cleared when the tab/session closes). A manual choice takes
-  // priority over automatic browser-language detection.
+  // A choice saved by the language switcher takes priority over detection.
   var chosen = null;
   try {
-    chosen = sessionStorage.getItem('scitekno-lang');
+    chosen = localStorage.getItem('scitekno-lang');
   } catch (e) {
-    chosen = null;
+    // localStorage unavailable: fall back to auto-detection.
   }
 
-  var target;
-  if (chosen && SUPPORTED.indexOf(chosen) !== -1) {
-    target = chosen;
-  } else {
-    target = preferredLanguage();
-  }
-
-  if (target !== CURRENT_LANG) {
-    window.location.replace(targetPath(target) + window.location.search + window.location.hash);
+  var target = SUPPORTED.indexOf(chosen) !== -1 ? chosen : preferredLanguage();
+  if (target !== DEFAULT_LANG) {
+    window.location.replace('/' + target + '/' + window.location.search + window.location.hash);
   }
 })();
 </script>

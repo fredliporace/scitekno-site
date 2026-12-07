@@ -2,7 +2,7 @@
 <html lang="{{ page.lang | default: site.lang | default: 'en' }}">
 <head>
 {% include header.html %}
-{% include lang-redirect.html %}
+{% if page.url == '/' %}{% include lang-redirect.html %}{% endif %}
 </head>
 <body>
 

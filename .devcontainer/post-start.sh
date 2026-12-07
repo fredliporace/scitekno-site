@@ -1,4 +1,9 @@
-# Jekyll setup
+#!/usr/bin/env bash
+# Jekyll setup: apt packages, bundle install and a first jekyll build.
+#
+# Kept on purpose for manual use (`.devcontainer/post-start.sh`, see .devcontainer/README.md).
+# It is NOT wired as postStartCommand: running it there broke the container build (see the
+# comment in devcontainer.json). No `set -e`: the build's exit code is checked explicitly below.
 
 export MAKEFLAGS=-j1
 

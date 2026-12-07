@@ -13,6 +13,8 @@
 # Usage: ruby scripts/prepare-holomap <input.html> <output.html>
 #
 # Idempotent: re-running on an already-prepared file is a no-op (no duplicated fixes).
+# Aborts without writing anything when a fix is missing and its anchor isn't found
+# (e.g. Panel changed its export template), instead of publishing an unfixed file.
 #
 # Publish the output under assets/holomaps/: _config.yml keeps that folder out of
 # sitemap.xml, and scripts/generate-timelapse-pages rejects holomap assets elsewhere.
@@ -28,7 +30,9 @@ html = File.read(input)
 unless html.include?('background-color: #0A1120;')
   html.sub!(/padding: 0;\s*\}\s*<\/style>/m,
     "padding: 0;\n        background-color: #0A1120;\n        color: #EAF0FB;\n      }\n" \
-    "      .bk-toolbar {\n        background: #0A1120 !important;\n      }\n    </style>")
+    "      .bk-toolbar {\n        background: #0A1120 !important;\n      }\n    </style>") or
+    abort "#{input}: dark-theme anchor not found (expected `padding: 0; }` right before </style>). " \
+          "The export template may have changed: update the regex in #{__FILE__}. Nothing was written."
 end
 
 # 3: shadow-DOM slider fix, appended before </body>.
@@ -58,7 +62,8 @@ SCITEKNO_FIX = <<~'JS'
 JS
 
 unless html.include?('data-scitekno-fix')
-  html.sub!(/<\/body>/, SCITEKNO_FIX + "</body>")
+  html.sub!(/<\/body>/, SCITEKNO_FIX + "</body>") or
+    abort "#{input}: no </body> tag to append the slider fix to. Nothing was written."
 end
 
 File.write(output, html)

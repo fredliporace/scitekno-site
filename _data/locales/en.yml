@@ -77,12 +77,21 @@ process_4_text: "Cloud cover assessment, radiometric and geometric improvements 
 
 stats_eyebrow: "In production"
 stats_title: "The data we make accessible"
+stats_source: "Source: Registry of Open Data on AWS, <a href='https://registry.opendata.aws/cbers/'>CBERS</a> and <a href='https://registry.opendata.aws/amazonia/'>Amazonia-1</a>."
+# "{date}" is replaced by the as_of date in _data/stats.yml, formatted with stats_as_of_date_format (strftime).
+stats_as_of: "Figures as of {date}."
+stats_as_of_date_format: "%B %-d, %Y"
 
 cta_eyebrow: "Get in touch"
 cta_title: "Let's work on your ground segment"
 cta_text: "Talk to us about pipelines, data quality and cloud infrastructure for your imagery."
+contact_subject: "Inquiry from scitekno.com.br"
+contact_or_write: "Or write to"
+contact_copy: "Copy address"
+contact_copied: "Address copied to the clipboard."
+contact_copy_failed: "Couldn't copy automatically. The address is selected: copy it from there."
+contact_hint: "In your message, tell us your organization, the mission or sensor, and your timeline."
 
-eo_stat_3_number: "1.1M"
 eo_stat_3_label: "STAC items"
 
 # EO Datasets page
@@ -92,8 +101,6 @@ eo_tagline: "CBERS and Amazonia-1 imagery on AWS"
 eo_lead: "SCITEKNO has been a partner of the Earth on AWS program since 2018, providing access to CBERS-4, CBERS-4A and Amazonia-1 imagery on AWS."
 eo_text_1: "Our serverless, scalable pipelines automatically transfer CBERS-4, CBERS-4A and Amazonia-1 scenes from <a href='https://www.dgi.inpe.br/catalogo/explore'>INPE's catalog</a> and convert them to Cloud Optimized GeoTIFFs (COGs), unlocking the full potential of these datasets for large-scale processing and analysis in the cloud."
 eo_text_2: "The COGs and metadata files are stored in an S3 bucket and made available to the public through the Earth on AWS program."
-eo_stat_1_number: "6.54M"
 eo_stat_1_label: "S3 Objects"
-eo_stat_2_number: "228T"
 eo_stat_2_label: "Storage"
 eo_text_3: "AWS resources are described in the Registry of Open Data: <a href='https://registry.opendata.aws/cbers/'>CBERS</a> and <a href='https://registry.opendata.aws/amazonia/'>Amazonia-1</a>."

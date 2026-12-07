@@ -19,7 +19,7 @@
             </h1>
             <p class="em-hero__lead">{{ t.hero_lead }}</p>
             <div class="em-hero__cta">
-              <a href="mailto:contact@scitekno.com.br" class="em-btn em-btn--solid">{{ t.hero_cta }}</a>
+              <a href="mailto:contact@scitekno.com.br?subject={{ t.contact_subject | uri_escape }}" class="em-btn em-btn--solid" data-goatcounter-click="contact-email-hero" data-goatcounter-title="hero">{{ t.hero_cta }}</a>
               <a href="#features" class="em-btn em-btn--ghost">{{ t.nav_features }}</a>
             </div>
           </div>
@@ -55,18 +55,8 @@
                 </g>
               </svg>
               <div class="em-chiprow">
-                <div class="em-chip">
-                  <div class="em-chip__num"><em>{{ t.eo_stat_1_number }}</em></div>
-                  <span class="em-chip__label">{{ t.eo_stat_1_label }}</span>
-                </div>
-                <div class="em-chip">
-                  <div class="em-chip__num"><em>{{ t.eo_stat_2_number }}</em></div>
-                  <span class="em-chip__label">{{ t.eo_stat_2_label }}</span>
-                </div>
-                <div class="em-chip">
-                  <div class="em-chip__num"><em>{{ t.eo_stat_3_number }}</em></div>
-                  <span class="em-chip__label">{{ t.eo_stat_3_label }}</span>
-                </div>
+                {%- assign stats_variant = "chip" %}
+                {% include stats-items.html %}
               </div>
             </div>
           </div>
@@ -169,25 +159,16 @@
           <h2 class="em-section__title">{{ t.stats_title }}</h2>
         </div>
         <div class="row g-4 justify-content-center text-center">
-          <div class="col-6 col-md-4 col-lg-3">
-            <div class="em-stat">
-              <div class="em-stat__num"><em>{{ t.eo_stat_1_number }}</em></div>
-              <span class="em-stat__label">{{ t.eo_stat_1_label }}</span>
-            </div>
-          </div>
-          <div class="col-6 col-md-4 col-lg-3">
-            <div class="em-stat">
-              <div class="em-stat__num"><em>{{ t.eo_stat_2_number }}</em></div>
-              <span class="em-stat__label">{{ t.eo_stat_2_label }}</span>
-            </div>
-          </div>
-          <div class="col-6 col-md-4 col-lg-3">
-            <div class="em-stat">
-              <div class="em-stat__num"><em>{{ t.eo_stat_3_number }}</em></div>
-              <span class="em-stat__label">{{ t.eo_stat_3_label }}</span>
-            </div>
-          </div>
+          {%- assign stats_variant = "stat" %}
+          {% include stats-items.html %}
         </div>
+        {%- comment %} The "as of" sentence shows only once _data/stats.yml has a date. {% endcomment %}
+        {%- assign stats_as_of = site.data.stats.as_of | default: false %}
+        {%- if stats_as_of %}
+          {%- capture stats_as_of_time %}<time datetime="{{ stats_as_of | date: '%Y-%m-%d' }}">{{ stats_as_of | date: t.stats_as_of_date_format }}</time>{% endcapture %}
+          {%- assign stats_as_of_text = t.stats_as_of | replace: '{date}', stats_as_of_time | append: ' ' %}
+        {%- endif %}
+        <p class="em-stats__note">{{ stats_as_of_text }}{{ t.stats_source }}</p>
       </div>
     </section>
 
@@ -210,7 +191,20 @@
       <p class="em-eyebrow em-cta__eyebrow">{{ t.cta_eyebrow }}</p>
       <h2 class="em-cta__title">{{ t.cta_title }}</h2>
       <p class="em-cta__text">{{ t.cta_text }}</p>
-      <a href="mailto:contact@scitekno.com.br" class="em-btn em-btn--solid">{{ t.hero_cta }}</a>
+      <a href="mailto:contact@scitekno.com.br?subject={{ t.contact_subject | uri_escape }}" class="em-btn em-btn--solid" data-goatcounter-click="contact-email-contact" data-goatcounter-title="contact">{{ t.hero_cta }}</a>
+      <div class="em-contact">
+        <p class="em-contact__line">
+          <span>{{ t.contact_or_write }}</span>
+          <span class="em-contact__address" id="contact-address" translate="no">contact@scitekno.com.br</span>
+          {%- comment %} Shown by the script below once it can run; without JS the address stays selectable text. {% endcomment %}
+          <button type="button" class="em-btn em-btn--ghost em-contact__copy" hidden
+                  data-copy-target="contact-address" data-copy-status="contact-copy-status"
+                  data-msg-copied="{{ t.contact_copied | escape }}" data-msg-failed="{{ t.contact_copy_failed | escape }}"
+                  data-goatcounter-click="contact-copy-address" data-goatcounter-title="contact">{{ t.contact_copy }}</button>
+        </p>
+        <p class="em-contact__status" id="contact-copy-status" role="status" aria-live="polite"></p>
+        <p class="em-contact__hint">{{ t.contact_hint }}</p>
+      </div>
     </section>
 
   </main>
@@ -239,5 +233,62 @@
     });
   }, { threshold: 0.15 });
   els.forEach(function (el) { io.observe(el); });
+})();
+
+// Copy the contact address. The button stays hidden without JS; the address is plain text.
+(function () {
+  var btn = document.querySelector('.em-contact__copy');
+  if (!btn) return;
+  var addr = document.getElementById(btn.getAttribute('data-copy-target'));
+  var status = document.getElementById(btn.getAttribute('data-copy-status'));
+  if (!addr || !status) return;
+  var timer;
+
+  function announce(msg) {
+    clearTimeout(timer);
+    status.textContent = '';
+    // Set after a short pause so screen readers announce a repeated message again.
+    timer = setTimeout(function () {
+      status.textContent = msg;
+      timer = setTimeout(function () { status.textContent = ''; }, 6000);
+    }, 100);
+  }
+
+  function selectAddress() {
+    if (!window.getSelection || !document.createRange) return null;
+    var sel = window.getSelection();
+    var range = document.createRange();
+    range.selectNodeContents(addr);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    return sel;
+  }
+
+  // Fallback for browsers or contexts without the async Clipboard API.
+  // On failure the address is left selected, so it can be copied by hand.
+  function legacyCopy() {
+    var sel = selectAddress();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (ok && sel) sel.removeAllRanges();
+    return ok;
+  }
+
+  function done(ok) {
+    announce(btn.getAttribute(ok ? 'data-msg-copied' : 'data-msg-failed'));
+  }
+
+  btn.addEventListener('click', function () {
+    var text = addr.textContent.trim();
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(
+        function () { done(true); },
+        function () { done(legacyCopy()); }
+      );
+    } else {
+      done(legacyCopy());
+    }
+  });
+  btn.hidden = false;
 })();
 </script>

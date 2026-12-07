@@ -1,0 +1,28 @@
+# Production figures for the CBERS and Amazonia-1 open data on AWS.
+#
+# Rendered on the home page twice (hero chips and the stats section) by
+# _includes/stats-items.html. Update the numbers here only.
+#
+# - `value` holds the display string per language, already formatted:
+#   en `6.54M`, pt-BR `6,54 mi` (style guide). Missing languages fall back to en.
+# - Labels are copy and stay in the locale catalogs (eo_stat_<n>_label); the
+#   include maps each `id` to its label key.
+# - `as_of`: the date the figures were taken, as YYYY-MM-DD (unquoted). While it
+#   is empty the "as of" line is not shown.
+# - The source line (Registry of Open Data on AWS) is the `stats_source` locale key.
+
+as_of:
+
+items:
+  - id: objects
+    value:
+      en: "6.54M"
+      pt-BR: "6,54 mi"
+  - id: storage
+    value:
+      en: "228 TB"
+      pt-BR: "228 TB"
+  - id: stac
+    value:
+      en: "1.1M"
+      pt-BR: "1,1 mi"

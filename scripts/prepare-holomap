@@ -13,6 +13,9 @@
 # Usage: ruby scripts/prepare-holomap <input.html> <output.html>
 #
 # Idempotent: re-running on an already-prepared file is a no-op (no duplicated fixes).
+#
+# Publish the output under assets/holomaps/: _config.yml keeps that folder out of
+# sitemap.xml, and scripts/generate-timelapse-pages rejects holomap assets elsewhere.
 
 abort "Usage: ruby scripts/prepare-holomap <input.html> <output.html>" if ARGV.size < 2
 
@@ -60,3 +63,9 @@ end
 
 File.write(output, html)
 puts "Wrote #{output}"
+
+holomap_dir = File.expand_path('../assets/holomaps', __dir__)
+unless File.expand_path(output).start_with?("#{holomap_dir}/")
+  warn "Warning: #{output} is outside assets/holomaps/. Move it there before publishing, " \
+       "or it will be listed in sitemap.xml."
+end

@@ -94,11 +94,15 @@
 - `bundle exec jekyll build` must be clean (no errors/warnings) before pushing.
 - `markdownlint` on `.md` files (extension installed in devcontainer).
 - Run `ruby scripts/check-locales` to confirm locale key parity (`_data/locales/{en,pt-BR}.yml`).
-- **Before finishing ANY task**, keep markdown warning-free (the VS Code Problems tab must
-  show no markdownlint issues in edited files). Run `ruby scripts/lint-markdown` to check, or
-  `ruby scripts/lint-markdown --fix` to auto-fix trailing whitespace / blank-line issues, then
-  re-run to confirm it exits 0. This mirrors `.markdownlint.json` (MD009/MD012/MD013/MD022/MD032)
-  so the CLI check and the editor agree. Excludes `_site`, `.git`, and `.kilo/`.
+- **Before finishing ANY task**, the VS Code Problems tab must show no issues for repo files.
+  - Run `ruby scripts/lint-markdown` and confirm it exits 0 (`--fix` auto-fixes what it can,
+    then re-run). It runs markdownlint-cli2, the same engine as the VS Code extension, with all
+    rules from `.markdownlint.json`, so CLI and editor agree. It needs Node >= 22 (devcontainer
+    node feature); exit 2 means the linter could not run, which is not a pass.
+  - If your tools can read VS Code diagnostics (e.g. Claude Code's `getDiagnostics`), also
+    confirm the Problems tab is empty for the files you edited.
+  - Ignored files are listed in `.markdownlint-cli2.jsonc` (`REVIEW.md`, `_site/`, `.kilo/`
+    and anything git-ignored). Add private or generated markdown there, not per-file disables.
 
 ## Review backlog (`REVIEW.md`)
 

@@ -40,6 +40,19 @@ def quote_yaml(str)
   "\"#{escaped}\""
 end
 
+# HoloMap exports must live under assets/holomaps/: _config.yml marks that folder
+# `sitemap: false`, so the embeds never show up in sitemap.xml as landing pages.
+HOLOMAP_DIR = 'assets/holomaps/'
+items.each do |item|
+  next unless item['type'] == 'holomap'
+
+  asset = item['asset'].to_s
+  next if asset.start_with?(HOLOMAP_DIR)
+
+  abort "timelapses.yml: item '#{item['copy_id']}' asset #{asset.inspect} must be under #{HOLOMAP_DIR} " \
+        "(that folder is kept out of sitemap.xml)"
+end
+
 generated = 0
 items.each do |item|
   copy_id = item['copy_id']

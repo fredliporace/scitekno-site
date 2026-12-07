@@ -8,6 +8,31 @@ languages:
   - pt-BR
 default_lang: en
 theme: null
+# Both plugins are on the GitHub Pages allow-list (bundled with the github-pages gem).
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+# Raster logo for the JSON-LD publisher (networks and Google don't render SVG).
+# Working placeholder until the definitive brand assets exist.
+logo: /assets/images/logo.png
+defaults:
+  # Default share image (1200x630, language-neutral).
+  # Working placeholder until the definitive brand assets exist.
+  - scope:
+      path: ""
+    values:
+      image:
+        path: /assets/images/og-default.png
+        width: 1200
+        height: 630
+        alt: SCITEKNO
+  # The HoloMap exports are embedded in the timelapse pages, not landing pages of their own.
+  # Covers every file under this folder, subfolders included; generate-timelapse-pages
+  # rejects holomap assets placed anywhere else.
+  - scope:
+      path: "assets/holomaps"
+    values:
+      sitemap: false
 exclude:
   - scripts
   - Gemfile

@@ -1,0 +1,14 @@
+// markdownlint-cli2 options, read by both the VS Code markdownlint extension
+// and `scripts/lint-markdown`. Rule settings stay in .markdownlint.json.
+{
+  // Skip anything git ignores (_site/, REVIEW.md, ...).
+  "gitignore": true,
+  // Explicit list so the editor also skips these when they are open.
+  "ignores": [
+    "REVIEW.md",
+    "_site/**",
+    ".kilo/**",
+    "vendor/**",
+    "node_modules/**"
+  ]
+}

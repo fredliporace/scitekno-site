@@ -3,7 +3,7 @@
 {% if page.permalink == '/' or page.permalink == '/pt-BR/' %}{% assign is_home = true %}{% endif %}
 <header class="em-nav">
   <div class="container">
-    <nav class="em-navbar__inner" aria-label="Main">
+    <nav class="em-navbar__inner" aria-label="{{ t.aria_nav_main }}">
       <a class="em-brand" href="/{% if page.lang == 'pt-BR' %}pt-BR/{% endif %}">
         <span class="em-brand__mark">✹</span>
         {{ t.nav_brand }}

@@ -264,6 +264,11 @@
 }
 .em-lang a:hover{ background: var(--em-panel-hover); color: var(--em-text); }
 .em-lang__active{ background: var(--em-grad); color: #071018; font-weight: 600; }
+/* Full language names are wider than codes: tighten the header switcher where
+   the desktop nav row is narrowest (960px container), so the row still fits. */
+@media (min-width: 900px) and (max-width: 1199.98px){
+  .em-nav .em-lang a, .em-nav .em-lang__active{ padding-inline: 0.5rem; font-size: 0.7rem; letter-spacing: 0; }
+}
 
 /* ---------- Reveal on scroll ---------- */
 .em-reveal{ opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }

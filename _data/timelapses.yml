@@ -8,6 +8,9 @@
 # Per-item copy is data-driven via the check-locales idiom:
 #   timelapses_<copy_id>_title / timelapses_<copy_id>_desc
 # defined in _data/locales/{en,pt-BR}.yml.
+#
+# `type: holomap` assets must live under assets/holomaps/ (kept out of sitemap.xml by
+# _config.yml; scripts/generate-timelapse-pages enforces it).
 
 - copy_id: brumadinho
   section: mining

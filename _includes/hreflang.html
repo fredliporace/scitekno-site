@@ -1,0 +1,18 @@
+{% comment %}
+  hreflang alternates. Every page exists in both languages under mirrored permalinks
+  (/x/ and /pt-BR/x/). Emitted only when both twins exist, so a page without a twin
+  never points search engines at a 404.
+{% endcomment %}
+{%- if page.lang == 'pt-BR' -%}
+  {%- assign hreflang_base = page.url | remove_first: '/pt-BR' -%}
+{%- else -%}
+  {%- assign hreflang_base = page.url -%}
+{%- endif -%}
+{%- assign hreflang_pt_url = '/pt-BR' | append: hreflang_base -%}
+{%- assign hreflang_en = site.pages | where: 'url', hreflang_base | first -%}
+{%- assign hreflang_pt = site.pages | where: 'url', hreflang_pt_url | first -%}
+{%- if hreflang_en and hreflang_pt %}
+<link rel="alternate" hreflang="en" href="{{ hreflang_base | absolute_url }}">
+<link rel="alternate" hreflang="pt-BR" href="{{ hreflang_pt_url | absolute_url }}">
+<link rel="alternate" hreflang="x-default" href="{{ hreflang_base | absolute_url }}">
+{%- endif %}

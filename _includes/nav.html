@@ -1,7 +1,7 @@
 {% assign t = site.data.locales[page.lang] | default: site.data.locales[site.default_lang] %}
 {% assign is_home = false %}
 {% if page.permalink == '/' or page.permalink == '/pt-BR/' %}{% assign is_home = true %}{% endif %}
-<header class="em-nav">
+<header class="em-nav em-surface--ink">
   <div class="container">
     <nav class="em-navbar__inner" aria-label="{{ t.aria_nav_main }}">
       <a class="em-brand" href="/{% if page.lang == 'pt-BR' %}pt-BR/{% endif %}">

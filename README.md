@@ -1,6 +1,6 @@
-# SCITEKNO site
+# scitekno site
 
-Source of [scitekno.com.br](https://scitekno.com.br), the website of SCITEKNO: satellite image processing pipelines
+Source of [scitekno.com.br](https://scitekno.com.br), the website of scitekno: satellite image processing pipelines
 and cloud infrastructure for Earth observation ground segments, with interactive satellite timelapses.
 
 - Static site built with Jekyll 3.10 through the `github-pages` gem, so only plugins on the GitHub Pages allow-list

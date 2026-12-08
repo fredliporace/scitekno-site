@@ -88,7 +88,7 @@ items.each do |item|
                   "/timelapses/#{section_slug}/#{slug}/"
                 end
 
-    front_title = "SCITEKNO — #{title.strip}"
+    front_title = "scitekno — #{title.strip}"
     front_desc = desc.strip
 
     filename = lang == 'pt-BR' ? "#{slug}.pt-BR.md" : "#{slug}.md"

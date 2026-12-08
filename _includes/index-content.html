@@ -8,14 +8,14 @@
   <main id="main" class="em-main" tabindex="-1">
 
     <!-- HERO -->
-    <section class="em-hero">
+    <section class="em-hero em-surface--ink">
       <div class="container">
-        <div class="row align-items-center g-5">
+        <div class="row align-items-center gx-4 gy-5 gx-lg-5">
           <div class="col-lg-6">
             <p class="em-eyebrow">{{ t.hero_eyebrow }}</p>
             <h1 class="em-hero__title">
               {{ t.hero_title_part1 }}<br>
-              <span class="em-grad-text">{{ t.hero_title_part2 }}</span>
+              <span class="em-accent-text">{{ t.hero_title_part2 }}</span>
             </h1>
             <p class="em-hero__lead">{{ t.hero_lead }}</p>
             <div class="em-hero__cta">
@@ -29,12 +29,12 @@
               <svg class="em-orbit__svg" viewBox="0 0 560 280" aria-hidden="true">
                 <defs>
                   <linearGradient id="emOrbitGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0" stop-color="#3E9DD6"/>
-                    <stop offset="0.6" stop-color="#4FE0C9"/>
-                    <stop offset="1" stop-color="#6FE0B8"/>
+                    <stop offset="0" stop-color="#087A76"/>
+                    <stop offset="0.6" stop-color="#2DD4BF"/>
+                    <stop offset="1" stop-color="#2DD4BF"/>
                   </linearGradient>
                 </defs>
-                <g stroke="rgba(150,164,196,0.07)" stroke-width="1">
+                <g stroke="rgba(168,181,195,0.08)" stroke-width="1">
                   <line x1="0" y1="70" x2="560" y2="70"/>
                   <line x1="0" y1="140" x2="560" y2="140"/>
                   <line x1="0" y1="210" x2="560" y2="210"/>
@@ -42,15 +42,15 @@
                   <line x1="280" y1="0" x2="280" y2="280"/>
                   <line x1="420" y1="0" x2="420" y2="280"/>
                 </g>
-                <path d="M 40,190 C 150,60 410,70 520,150" fill="none" stroke="rgba(150,164,196,0.3)" stroke-width="1.5" stroke-dasharray="4 6"/>
+                <path d="M 40,190 C 150,60 410,70 520,150" fill="none" stroke="rgba(168,181,195,0.3)" stroke-width="1.5" stroke-dasharray="4 6"/>
                 <g>
-                  <circle cx="120" cy="220" r="24" fill="none" stroke="rgba(150,164,196,0.25)" stroke-width="1.5"/>
-                  <circle class="em-radar__ring" cx="120" cy="220" r="24" fill="none" stroke="rgba(111,224,184,0.5)" stroke-width="1.5"/>
-                  <circle cx="60" cy="120" r="4" fill="#4FA8E0"/>
-                  <circle cx="60" cy="120" r="8" fill="rgba(79,168,224,0.22)"/>
+                  <circle cx="120" cy="220" r="24" fill="none" stroke="rgba(168,181,195,0.25)" stroke-width="1.5"/>
+                  <circle class="em-radar__ring" cx="120" cy="220" r="24" fill="none" stroke="rgba(45,212,191,0.5)" stroke-width="1.5"/>
+                  <circle cx="60" cy="120" r="4" fill="#F5A623"/>
+                  <circle cx="60" cy="120" r="8" fill="rgba(245,166,35,0.22)"/>
                 </g>
                 <g class="em-sat">
-                  <circle r="9" fill="rgba(79,224,201,0.25)"/>
+                  <circle r="9" fill="rgba(45,212,191,0.25)"/>
                   <circle r="4.5" fill="url(#emOrbitGrad)"/>
                 </g>
               </svg>
@@ -65,7 +65,7 @@
     </section>
 
     <!-- FEATURES -->
-    <section id="features" class="em-section em-section--alt">
+    <section id="features" class="em-section em-surface--white">
       <div class="container">
         <div class="em-section__head em-reveal">
           <p class="em-eyebrow">{{ t.feat_eyebrow }}</p>
@@ -104,7 +104,7 @@
     </section>
 
     <!-- PIPELINE -->
-    <section id="pipeline" class="em-section">
+    <section id="pipeline" class="em-section em-surface--teal">
       <div class="container">
         <div class="em-section__head em-reveal">
           <p class="em-eyebrow">{{ t.process_eyebrow }}</p>
@@ -152,7 +152,7 @@
     </section>
 
     <!-- STATS -->
-    <section class="em-section em-section--alt">
+    <section class="em-section em-surface--paper">
       <div class="container">
         <div class="em-section__head em-reveal">
           <p class="em-eyebrow">{{ t.stats_eyebrow }}</p>
@@ -173,7 +173,7 @@
     </section>
 
     <!-- TIMELAPSES -->
-    <section class="em-section">
+    <section class="em-section em-surface--ink">
       <div class="container">
         <div class="em-callout em-reveal">
           <div>

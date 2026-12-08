@@ -1,5 +1,5 @@
-title: SCITEKNO
-description: SCITEKNO — satellite image processing pipelines and cloud infrastructure for Earth observation ground segments.
+title: scitekno
+description: scitekno — satellite image processing pipelines and cloud infrastructure for Earth observation ground segments.
 url: "https://scitekno.com.br"
 baseurl: ""
 lang: en
@@ -25,7 +25,7 @@ defaults:
         path: /assets/images/og-default.png
         width: 1200
         height: 630
-        alt: SCITEKNO
+        alt: scitekno
   # The HoloMap exports are embedded in the timelapse pages, not landing pages of their own.
   # Covers every file under this folder, subfolders included; generate-timelapse-pages
   # rejects holomap assets placed anywhere else.

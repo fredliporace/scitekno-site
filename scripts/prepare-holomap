@@ -1,9 +1,9 @@
 #!/usr/bin/env ruby
-# Prepare an exported HoloMap HTML file for publication on the SCITEKNO site.
+# Prepare an exported HoloMap HTML file for publication on the scitekno site.
 #
 # Panel/HoloMap exports (e.g. `video_holomap_pansharpened.html`) ship with a light UI.
 # This script applies the site's presentation fixes so the embed matches the dark
-# SCITEKNO theme, mirroring what was already done for
+# scitekno theme, mirroring what was already done for
 # `assets/holomaps/brumadinho_cb4_pan10.html`:
 #   1. Dark background + text color on <html>/<body>.
 #   2. Dark Bokeh toolbar background.

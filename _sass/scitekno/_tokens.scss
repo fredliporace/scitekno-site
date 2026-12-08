@@ -1,0 +1,28 @@
+// Copied from the scitekno brand kit (tokens v0.2.0, web/_tokens.scss). Edit the kit, then copy it here again;
+// keep this file identical to the kit's apart from these two lines.
+// Scitekno design tokens for Sass (Jekyll). Mirrors tokens/brand.json.
+$sk-ink: #0B1B2B;
+$sk-teal: #087A76;
+$sk-teal-bright: #2DD4BF;
+$sk-amber: #F5A623;
+$sk-slate: #536476;
+$sk-fog: #A8B5C3;
+$sk-mist: #E3E9EF;
+$sk-paper: #F7F9FB;
+$sk-white: #FFFFFF;
+$sk-viz: (#087A76, #F5A623, #4F5BD5, #E5604D, #536476, #2DD4BF);
+
+$sk-font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+$sk-font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+$sk-font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+$sk-radius: 12px;
+$sk-container: 1200px;
+
+:root {
+  --sk-ink: #{$sk-ink}; --sk-teal: #{$sk-teal}; --sk-teal-bright: #{$sk-teal-bright};
+  --sk-amber: #{$sk-amber}; --sk-slate: #{$sk-slate}; --sk-fog: #{$sk-fog};
+  --sk-mist: #{$sk-mist}; --sk-paper: #{$sk-paper}; --sk-white: #{$sk-white};
+  --sk-font-display: #{$sk-font-display}; --sk-font-body: #{$sk-font-body}; --sk-font-mono: #{$sk-font-mono};
+  --sk-radius: #{$sk-radius};
+}

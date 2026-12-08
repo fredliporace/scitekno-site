@@ -8,7 +8,7 @@
   <main id="main" class="em-main" tabindex="-1">
 
     <!-- HEADER -->
-    <section class="em-hero">
+    <section class="em-hero em-surface--ink">
       <div class="container">
         <p class="em-eyebrow">{{ t.timelapses_eyebrow }}</p>
         <h1 class="em-hero__title">{{ t.timelapses_title }}</h1>
@@ -16,7 +16,7 @@
     </section>
 
     <!-- DETAIL -->
-    <section class="em-section">
+    <section class="em-section em-surface--ink">
       <div class="container">
         {% assign item = site.data.timelapses | where: "copy_id", page.timelapse_id | first %}
         {% if item %}

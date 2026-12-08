@@ -55,15 +55,15 @@ jobs:
       - name: Markdown lint
         run: ruby scripts/lint-markdown
 
-      # Internal links, images, scripts and Open Graph URLs. Absolute links to the site's own domain
-      # (canonical, hreflang, og:image) are checked as internal paths. The HoloMap exports are
-      # third-party generated pages, so they are skipped. No Favicon check until the site has one.
+      # Internal links, images, scripts, Open Graph URLs and the favicon. Absolute links to the site's
+      # own domain (canonical, hreflang, og:image) are checked as internal paths. The HoloMap exports
+      # are third-party generated pages, so they are skipped.
       - name: html-proofer (internal)
         run: |
           gem install html-proofer -v '~> 5.0' --no-document
           htmlproofer _site \
             --disable-external \
-            --checks Links,Images,Scripts,OpenGraph \
+            --checks Links,Images,Scripts,OpenGraph,Favicon \
             --ignore-files '/assets\/holomaps\//' \
             --swap-urls '^https\://scitekno\.com\.br/:/'
 

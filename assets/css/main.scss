@@ -127,11 +127,8 @@ $em-ink-2: #10263B;
   font-family: var(--em-font-display); font-weight: 700;
   letter-spacing: -0.02em; color: var(--em-heading); font-size: 1.15rem;
 }
-.em-brand__mark{
-  display: grid; place-items: center; width: 26px; height: 26px;
-  border-radius: 8px; background: var(--sk-teal-bright);
-  color: var(--sk-ink); font-size: 0.85rem; font-weight: 800;
-}
+/* The logo (outlined SVG, dark-background variant: the nav is always ink); the link's name is its alt text. */
+.em-brand__logo{ display: block; height: 36px; width: auto; }
 .em-navlist{ display: flex; gap: 0.35rem; list-style: none; margin: 0; padding: 0; }
 .em-nav-collapse{
   display: flex; align-items: center; gap: 1rem;
@@ -331,7 +328,8 @@ $em-ink-2: #10263B;
   font-size: 0.9rem; color: var(--em-muted);
 }
 .em-footer__grid{ display: grid; grid-template-columns: 2fr 1fr 1.4fr; gap: 2.5rem; margin-bottom: 2.5rem; }
-.em-footer__brand{ font-family: var(--em-font-display); font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; color: var(--em-heading); display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.8rem; }
+.em-footer__brand{ margin-bottom: 1rem; }
+.em-footer__brand img{ display: block; height: 32px; width: auto; }
 .em-footer__tagline{ line-height: 1.6; max-width: 26rem; margin: 0; overflow-wrap: break-word; }
 .em-footer__heading{ font-family: var(--em-font-mono); font-weight: 600; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--em-heading); margin-bottom: 0.9rem; }
 .em-footer__links{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }

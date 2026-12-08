@@ -54,7 +54,7 @@ html-proofer is not in the Gemfile (GitHub Pages doesn't need it). Install it on
 
 ```bash
 gem install html-proofer -v '~> 5.0' --no-document
-htmlproofer _site --disable-external --checks Links,Images,Scripts,OpenGraph \
+htmlproofer _site --disable-external --checks Links,Images,Scripts,OpenGraph,Favicon \
   --ignore-files '/assets\/holomaps\//' --swap-urls '^https\://scitekno\.com\.br/:/'
 ```
 

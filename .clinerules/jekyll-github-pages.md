@@ -153,8 +153,7 @@
   Run the last two locally after a production build:
   - html-proofer (not in the Gemfile; install it with
     `gem install html-proofer -v '~> 5.0' --no-document`, no `sudo`):
-    `htmlproofer _site --disable-external --checks Links,Images,Scripts,OpenGraph --ignore-files '/assets\/holomaps\//' --swap-urls '^https\://scitekno\.com\.br/:/'`
-    (no Favicon check until the site has a favicon).
+    `htmlproofer _site --disable-external --checks Links,Images,Scripts,OpenGraph,Favicon --ignore-files '/assets\/holomaps\//' --swap-urls '^https\://scitekno\.com\.br/:/'`
   - Lighthouse CI: `npx --yes @lhci/cli@0.16.1 autorun` (config in `lighthouserc.json`, tests the
     static `_site`). It needs Chrome/Chromium, which the devcontainer lacks: set `CHROME_PATH`,
     or rely on the CI run. Accessibility and SEO below 0.95 fail it.

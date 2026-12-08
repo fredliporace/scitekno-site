@@ -6,6 +6,12 @@
 {% if page.noindex %}<meta name="robots" content="noindex">{% endif %}
 <title>{{ page.title }}</title>
 {% include hreflang.html %}
+{% comment %} Icons from the brand kit: the app icon (mark on ink) as SVG and ICO favicons, iOS touch icon, web manifest. {% endcomment %}
+<meta name="theme-color" content="#0B1B2B">
+<link rel="icon" href="{{ site.baseurl }}/favicon.ico" sizes="32x32">
+<link rel="icon" href="{{ site.baseurl }}/assets/images/brand/scitekno-app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ site.baseurl }}/apple-touch-icon.png">
+<link rel="manifest" href="{{ site.baseurl }}/site.webmanifest">
 {% comment %} Self-hosted brand fonts (assets/fonts, @font-face in _sass/scitekno/_fonts.scss): preload the two used above the fold. {% endcomment %}
 <link rel="preload" href="{{ site.baseurl }}/assets/fonts/Inter-Variable.latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ site.baseurl }}/assets/fonts/SpaceGrotesk-Variable.latin.woff2" as="font" type="font/woff2" crossorigin>

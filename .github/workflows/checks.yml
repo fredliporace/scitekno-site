@@ -68,7 +68,7 @@ jobs:
             --swap-urls '^https\://scitekno\.com\.br/:/'
 
       # Scores pages of the static build (lighthouserc.json): accessibility and SEO >= 0.95 fail
-      # the job; page weight over 1.5 MB is a warning.
+      # the job; performance below 0.95 (median of the runs) and page weight over 1.5 MB are warnings.
       - name: Lighthouse CI
         run: npx --yes @lhci/cli@0.16.1 autorun
 

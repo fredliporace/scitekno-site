@@ -157,7 +157,7 @@
             <h2 class="em-section__title">{{ t.more_title }}</h2>
             <p class="em-section__lead">{{ t.more_text }}</p>
           </div>
-          <a href="/{% if page.lang == 'pt-BR' %}pt-BR/{% endif %}timelapses/" class="em-btn em-btn--solid">{{ t.more_cta }} →</a>
+          <a href="/{% if page.lang == 'pt-BR' %}pt-BR/{% endif %}timelapses/" class="em-btn em-btn--solid">{{ t.more_cta }}<svg class="em-btn__arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
         {% comment %} Poster cards for _data/home.yml `featured`. {% endcomment %}
         <div class="em-shots">

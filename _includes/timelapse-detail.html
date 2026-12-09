@@ -41,7 +41,7 @@
                       data-title="{{ t[title_key] | escape }}">
                 <img class="em-holomap__img" src="{{ site.baseurl }}/{{ item.poster }}"
                      alt="{{ t[title_key] | escape }}"
-                     width="{{ item.poster_width }}" height="{{ item.poster_height }}" decoding="async">
+                     width="{{ item.poster_width }}" height="{{ item.poster_height }}" fetchpriority="high">
                 <span class="em-btn em-btn--solid em-holomap__load">{{ t.timelapses_load }}{% if item.size_mb %} <span class="em-holomap__size">· {{ size }}&nbsp;MB</span>{% endif %}</span>
               </button>
             </div>

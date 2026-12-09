@@ -48,7 +48,7 @@ never deploys. Its steps, and how to run each one in the devcontainer:
 | Locale key parity, language twins, timelapse data | `ruby scripts/check-locales` |
 | Markdown lint | `ruby scripts/lint-markdown` |
 | Internal links, images, scripts, Open Graph URLs | html-proofer, below |
-| Lighthouse: accessibility and SEO ≥ 0.95, page weight ≤ 1.5 MB (warning) | Lighthouse CI, below |
+| Lighthouse: accessibility and SEO ≥ 0.95; performance ≥ 0.95 and page weight ≤ 1.5 MB (warnings) | Lighthouse CI, below |
 
 html-proofer is not in the Gemfile (GitHub Pages doesn't need it). Install it once, then check the build:
 

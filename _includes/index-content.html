@@ -159,18 +159,11 @@
           </div>
           <a href="/{% if page.lang == 'pt-BR' %}pt-BR/{% endif %}timelapses/" class="em-btn em-btn--solid">{{ t.more_cta }} →</a>
         </div>
-        {% comment %} Poster cards (_data/home.yml featured). The title links to the detail page; its ::after covers the card. {% endcomment %}
+        {% comment %} Poster cards for _data/home.yml `featured`. {% endcomment %}
         <div class="em-shots">
           {%- for shot_id in site.data.home.featured %}
           {%- assign item = site.data.timelapses | where: "copy_id", shot_id | first %}
-          {%- assign ck = 'timelapses_' | append: item.copy_id %}
-          {%- assign title_key = ck | append: '_title' %}
-          {%- assign desc_key = ck | append: '_desc' %}
-          <article class="em-shot">
-            <img class="em-shot__img" src="{{ site.baseurl }}/{{ item.poster }}" alt="" width="{{ item.poster_width }}" height="{{ item.poster_height }}" loading="lazy" decoding="async">
-            <h3 class="em-shot__title"><a class="em-shot__link" href="/{% if page.lang == 'pt-BR' %}pt-BR/{% endif %}timelapses/{{ item.section_slug }}/{{ item.slug }}/">{{ t[title_key] }}</a></h3>
-            <p class="em-shot__desc">{{ t[desc_key] }}</p>
-          </article>
+          {% include timelapse-card.html %}
           {%- endfor %}
         </div>
       </div>

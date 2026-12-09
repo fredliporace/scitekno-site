@@ -1,0 +1,19 @@
+{% comment %}
+  Poster card for one timelapse (home "featured" and the timelapses index). Expects `item` (a
+  _data/timelapses.yml entry) and `t` (the locale catalog) from the including template.
+  The title links to the detail page; its ::after covers the card. The play badge marks the
+  interactive view; without a poster the square box stays empty (ink). (A plain include without parameters, so scripts/check-locales follows it.)
+{% endcomment %}
+{%- assign ck = 'timelapses_' | append: item.copy_id %}
+{%- assign title_key = ck | append: '_title' %}
+{%- assign desc_key = ck | append: '_desc' %}
+<article class="em-shot">
+  <div class="em-shot__media">
+    {%- if item.poster %}
+    <img class="em-shot__img" src="{{ site.baseurl }}/{{ item.poster }}" alt="" width="{{ item.poster_width }}" height="{{ item.poster_height }}" loading="lazy" decoding="async">
+    {%- endif %}
+    <span class="em-shot__play" aria-hidden="true"></span>
+  </div>
+  <h3 class="em-shot__title"><a class="em-shot__link" href="/{% if page.lang == 'pt-BR' %}pt-BR/{% endif %}timelapses/{{ item.section_slug }}/{{ item.slug }}/">{{ t[title_key] }}</a></h3>
+  <p class="em-shot__desc">{{ t[desc_key] }}</p>
+</article>

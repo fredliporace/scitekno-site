@@ -7,16 +7,8 @@
 
   <main id="main" class="em-main" tabindex="-1">
 
-    <!-- HEADER -->
-    <section class="em-hero em-surface--ink">
-      <div class="container">
-        <p class="em-eyebrow">{{ t.timelapses_eyebrow }}</p>
-        <h1 class="em-hero__title">{{ t.timelapses_title }}</h1>
-      </div>
-    </section>
-
-    <!-- DETAIL -->
-    <section class="em-section em-surface--ink">
+    <!-- DETAIL: the page's own hero (title, description, viewer), so the viewer is above the fold -->
+    <section class="em-hero em-detail em-surface--ink">
       <div class="container">
         {% assign item = site.data.timelapses | where: "copy_id", page.timelapse_id | first %}
         {% if item %}
@@ -26,7 +18,7 @@
           <div class="em-holomap-layout">
             <div class="em-holomap__info">
               <p class="em-eyebrow">{{ t.timelapses_holomap_eyebrow }}</p>
-              <h2 class="em-section__title">{{ t[title_key] }}</h2>
+              <h1 class="em-detail__title">{{ t[title_key] }}</h1>
               <p class="em-holomap__lead">{{ t[desc_key] }}</p>
               <p class="em-holomap__lead">{{ t.timelapses_instructions }}</p>
               <div class="em-hero__cta em-holomap__cta">
@@ -80,6 +72,9 @@
             </script>
             {% endif %}
           </div>
+        {% else %}
+          {%- comment %} No data entry (check-locales flags it): keep the page's h1. {% endcomment %}
+          <h1 class="em-detail__title">{{ t.timelapses_title }}</h1>
         {% endif %}
       </div>
     </section>

@@ -156,7 +156,8 @@
     `htmlproofer _site --disable-external --checks Links,Images,Scripts,OpenGraph,Favicon --ignore-files '/assets\/holomaps\//' --swap-urls '^https\://scitekno\.com\.br/:/'`
   - Lighthouse CI: `npx --yes @lhci/cli@0.16.1 autorun` (config in `lighthouserc.json`, tests the
     static `_site`). It needs Chrome/Chromium, which the devcontainer lacks: set `CHROME_PATH`,
-    or rely on the CI run. Accessibility and SEO below 0.95 fail it.
+    or rely on the CI run. Accessibility and SEO below 0.95 fail it; performance below 0.95 (median
+    of the three runs) is a warning.
   - Keep the commands here, in `README.md` and in the workflow in step.
 - `.github/workflows/links-weekly.yml` checks external links weekly; it never blocks pull requests.
 

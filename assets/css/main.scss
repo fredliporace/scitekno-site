@@ -164,6 +164,8 @@ $em-ink-2: #10263B;
   text-decoration: none; border: 1px solid transparent;
   transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
 }
+/* Drawn, not typed: the self-hosted font subsets have no arrow glyph. */
+.em-btn__arrow{ flex: none; }
 .em-btn--solid{ background: var(--em-btn-bg); color: var(--em-btn-fg); }
 .em-btn--solid:hover{ color: var(--em-btn-fg); transform: translateY(-1px); box-shadow: 0 10px 24px -10px var(--em-btn-bg); }
 .em-btn--ghost{ border-color: var(--em-ghost-line); background: transparent; color: var(--em-heading); }

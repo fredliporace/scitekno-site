@@ -170,13 +170,17 @@ $em-ink-2: #10263B;
 .em-btn--ghost:hover{ background: var(--em-panel-hover); color: var(--em-heading); }
 
 /* ---------- Eyebrow / titles ---------- */
+/* Mono label, then the deck's heading rule (56x6) under it, so the rule sits above the title. */
 .em-eyebrow{
+  display: block;
   font-family: var(--em-font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.18em;
   text-transform: uppercase; color: var(--em-accent);
-  display: inline-flex; align-items: center; gap: 0.6rem;
   margin-bottom: 1.25rem;
 }
-.em-eyebrow::before{ content: ""; width: 26px; height: 3px; background: var(--em-rule); border-radius: 2px; }
+.em-eyebrow::after{
+  content: ""; display: block; width: 56px; height: 6px; border-radius: 3px;
+  background: var(--em-rule); margin-top: 1rem;
+}
 .em-accent-text{ color: var(--em-accent); }
 .em-section__title{
   font-family: var(--em-font-display); font-weight: 700;
@@ -201,35 +205,30 @@ $em-ink-2: #10263B;
 }
 .em-hero__cta{ display: flex; flex-wrap: wrap; gap: 0.9rem; }
 
-/* Orbit visualization card */
-.em-orbit-card{
-  position: relative;
+/* Timelapse tiles (posters from _data/home.yml), with the live badge and stat chips */
+.em-tiles{
   border-radius: calc(var(--em-radius) + 6px);
-  padding: 1.6rem 1.6rem 1.2rem;
+  padding: 1.1rem;
   background: var(--em-panel);
   border: 1px solid var(--em-line);
   box-shadow: 0 24px 60px -20px rgba(0,0,0,0.55);
-  overflow: hidden;
 }
-.em-orbit__svg{ display: block; width: 100%; height: auto; overflow: visible; }
-.em-sat{
-  offset-path: path('M 40,190 C 150,60 410,70 520,150');
-  offset-rotate: 0deg;
-  /* Resting position: the top of the arc. Two full passes, then a slower final
-     pass that eases to a stop there (about 20 s in all), so the motion settles. */
-  offset-distance: 50%;
-  animation: em-transit 8s linear 2, em-park 4s ease-out 16s;
+.em-tiles__grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.em-tiles__tile{ position: relative; display: block; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--sk-ink); }
+.em-tiles__tile img{ display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.em-tiles__tile:hover img{ transform: scale(1.04); }
+/* Amber frame drawn above the image (an outline would clash with the focus outline). */
+.em-tiles__tile--amber::after{
+  content: ""; position: absolute; inset: 0; border: 3px solid var(--sk-amber); border-radius: inherit; pointer-events: none;
 }
-@keyframes em-transit{ 0% { offset-distance: 0%; } 100% { offset-distance: 100%; } }
-@keyframes em-park{ 0% { offset-distance: 0%; } 100% { offset-distance: 50%; } }
-/* Four pings, then the ring fades back in as a steady outline (its resting state). */
-.em-radar__ring{ transform-origin: 120px 220px; animation: em-radar 4s ease-out 4, em-settle .8s ease-out 16s; }
-@keyframes em-radar{ 0% { transform: scale(0.6); opacity: 0.6; } 100% { transform: scale(1.15); opacity: 0; } }
-@keyframes em-settle{ 0% { opacity: 0; } }
+.em-tiles__cap{
+  position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px);
+  font-family: var(--em-font-mono); font-size: 0.66rem; line-height: 1.35; letter-spacing: 0.02em;
+  color: var(--sk-white); background: rgba(11,27,43,0.82); padding: 3px 7px; border-radius: 4px;
+}
 
 .em-live{
-  position: absolute; top: 1.2rem; right: 1.2rem; z-index: 2;
-  display: inline-flex; align-items: center; gap: 0.45rem;
+  display: inline-flex; margin: 0 0 0.9rem; align-items: center; gap: 0.45rem;
   font-family: var(--em-font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--em-accent); padding: 0.35rem 0.75rem; border-radius: 999px;
   background: rgba(45,212,191,0.08); border: 1px solid rgba(45,212,191,0.28);
@@ -237,19 +236,16 @@ $em-ink-2: #10263B;
 .em-live .em-dot{ width: 7px; height: 7px; border-radius: 50%; background: var(--sk-teal-bright); box-shadow: 0 0 0 4px rgba(45,212,191,0.18); animation: em-pulse 2.2s ease-in-out 4; }
 @keyframes em-pulse{ 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-.em-chiprow{ display: flex; gap: 1rem; margin-top: 1.4rem; }
-.em-chip{
-  flex: 1; min-width: 0; border-radius: var(--em-radius); padding: 0.9rem 1.1rem;
-  background: var(--em-panel); border: 1px solid var(--em-line);
-  display: flex; flex-direction: column; align-items: center; text-align: center;
-}
+.em-chiprow{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 1rem; }
+.em-chip{ min-width: 0; border-top: 1px solid var(--em-line); padding-top: 0.75rem; }
 .em-chip__num{ font-family: var(--em-font-display); font-weight: 700; font-size: 1.6rem; letter-spacing: -0.02em; line-height: 1; overflow-wrap: break-word; white-space: nowrap; }
-.em-chip__num em, .em-stat__num em{ font-style: normal; color: var(--em-num); }
+.em-chip__num em, .em-metric__num em{ font-style: normal; color: var(--em-num); }
 .em-chip__label{ display: block; margin-top: 0.3rem; font-family: var(--em-font-mono); font-size: 0.7rem; letter-spacing: 0.08em; color: var(--em-muted); overflow-wrap: break-word; white-space: nowrap; }
 
 /* ---------- Sections ---------- */
 .em-section{ padding: clamp(3rem, 7vw, 5.5rem) 0; }
-.em-section__head{ margin: 0 auto 2.75rem; text-align: center; max-width: 44rem; }
+.em-section__head{ margin: 0 0 3rem; max-width: 46rem; }
+.em-section__lead{ color: var(--em-muted); font-size: 1.125rem; line-height: 1.6; margin: 0.75rem 0 0; }
 .em-section__head .em-eyebrow{ margin-bottom: 1rem; }
 
 /* ---------- Feature cards ---------- */
@@ -271,40 +267,73 @@ $em-ink-2: #10263B;
 .em-feature__title{ font-family: var(--em-font-display); font-weight: 600; font-size: 1.2rem; letter-spacing: -0.01em; margin-bottom: 0.5rem; }
 .em-feature__text{ color: var(--em-muted); font-size: 0.98rem; line-height: 1.6; margin: 0; overflow-wrap: break-word; }
 
-/* ---------- Pipeline steps ---------- */
-.em-steps{ display: grid; gap: 1rem; }
-.em-step{
-  display: flex; gap: 1.2rem; align-items: flex-start; min-width: 0;
-  border-radius: var(--em-radius); padding: 1.5rem;
-  background: var(--em-panel); border: 1px solid var(--em-line);
-  transition: transform .2s ease, background .2s ease, border-color .2s ease;
+/* ---------- Pipeline steps (layered-diamond markers on a dashed line) ---------- */
+.em-steps{
+  list-style: none; margin: 0; padding: 0; position: relative;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem;
 }
-.em-step:hover{ transform: translateY(-2px); background: var(--em-panel-hover); border-color: var(--em-accent); }
-.em-step__num{
-  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
-  font-family: var(--em-font-display); font-weight: 700; font-size: 1.1rem;
-  color: var(--em-btn-fg); background: var(--em-btn-bg);
+/* The line runs through the diamonds' centres (y = 21 of the 52px marker). */
+.em-steps::before{ content: ""; position: absolute; top: 20px; left: 2rem; right: 2rem; border-top: 2px dashed var(--em-line); }
+.em-step{ position: relative; min-width: 0; }
+.em-step__marker{ display: block; width: 64px; height: 52px; margin-bottom: 1.1rem; color: var(--em-accent); overflow: visible; }
+.em-step__diamond{ fill: var(--em-bg); }
+.em-step__layer{ opacity: 0.55; }
+.em-step__marker text{ font-family: var(--em-font-display); font-weight: 700; font-size: 15px; }
+.em-step__title{ font-family: var(--em-font-display); font-weight: 600; font-size: 1.2rem; letter-spacing: -0.01em; margin: 0 0 0.4rem; }
+.em-step__text{ color: var(--em-muted); font-size: 0.98rem; line-height: 1.6; margin: 0; overflow-wrap: break-word; }
+@media (max-width: 991.98px){
+  .em-steps{ grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.5rem; }
+  .em-steps::before{ display: none; }
 }
-.em-step__title{ font-family: var(--em-font-display); font-weight: 600; font-size: 1.1rem; color: var(--em-heading); margin-bottom: 0.3rem; }
-.em-step__text{ color: var(--em-muted); font-size: 0.98rem; line-height: 1.55; margin: 0; overflow-wrap: break-word; }
+@media (max-width: 575.98px){ .em-steps{ grid-template-columns: 1fr; } }
 
-/* ---------- Stats ---------- */
-.em-stat{
-  text-align: center; border-radius: var(--em-radius); padding: 2rem 1.4rem;
-  background: var(--em-panel); border: 1px solid var(--em-line); height: 100%;
-  position: relative; overflow: hidden; min-width: 0;
+/* ---------- Stats: KPI cards (the deck's metrics slide) ---------- */
+.em-metrics{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.em-metric{
+  min-width: 0; padding: 1.75rem;
+  background: var(--em-panel); border: 1px solid var(--em-line); border-top: 6px solid var(--em-rule);
+  border-radius: var(--em-radius);
 }
-.em-stat__num{ font-family: var(--em-font-display); font-weight: 700; font-size: clamp(2rem, 4vw, 2.9rem); letter-spacing: -0.03em; line-height: 1; overflow-wrap: break-word; }
-.em-stat__label{ display: block; margin-top: 0.5rem; font-family: var(--em-font-mono); font-size: 0.72rem; letter-spacing: 0.1em; color: var(--em-muted); text-transform: uppercase; overflow-wrap: break-word; }
+.em-metric:nth-child(2){ border-top-color: var(--sk-amber); }
+.em-metric:nth-child(3){ border-top-color: #{nth($sk-viz, 3)}; }
+.em-metric__num{
+  font-family: var(--em-font-display); font-weight: 700; font-size: clamp(2.4rem, 5vw, 3.4rem);
+  line-height: 1; letter-spacing: -0.03em; margin-bottom: 0.75rem; overflow-wrap: break-word;
+}
+.em-metric__label{ display: block; color: var(--em-muted); }
 /* Source (and "as of" date, once set) under the stats cards. */
-.em-stats__note{ max-width: 40rem; margin: 2rem auto 0; text-align: center; font-size: 0.88rem; line-height: 1.6; color: var(--em-muted); overflow-wrap: break-word; }
+.em-stats__note{ max-width: 46rem; margin: 2rem 0 0; font-size: 0.88rem; line-height: 1.6; color: var(--em-muted); overflow-wrap: break-word; }
+@media (max-width: 767.98px){ .em-metrics{ grid-template-columns: 1fr; } }
+
+/* ---------- Timelapses on the home page: head with CTA, then poster cards ---------- */
+.em-imagery__head{ display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem 2rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+.em-imagery__head .em-section__head{ margin-bottom: 0; }
+.em-shots{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.em-shot{ position: relative; min-width: 0; }
+.em-shot__img{
+  display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover;
+  border-radius: var(--em-radius); background: var(--sk-ink); transition: box-shadow .2s ease;
+}
+.em-shot:hover .em-shot__img{ box-shadow: 0 0 0 2px var(--em-accent); }
+.em-shot__title{ font-family: var(--em-font-display); font-weight: 600; font-size: 1.05rem; letter-spacing: -0.01em; margin: 0.9rem 0 0.3rem; }
+/* The title link stretches over the whole card; its focus ring follows. */
+.em-root a.em-shot__link{ color: var(--em-heading); text-decoration: none; }
+.em-root .em-shot:hover a.em-shot__link{ text-decoration: underline; }
+.em-shot__link::after{ content: ""; position: absolute; inset: 0; border-radius: var(--em-radius); }
+.em-root a.em-shot__link:focus-visible{ outline: none; }
+.em-root a.em-shot__link:focus-visible::after{ outline: 2px solid var(--em-focus); outline-offset: 4px; }
+.em-shot__desc{ color: var(--em-muted); font-size: 0.92rem; line-height: 1.55; margin: 0; }
+@media (max-width: 991.98px){ .em-shots{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575.98px){ .em-shots{ grid-template-columns: 1fr; } }
 
 /* ---------- CTA (the deck's closing slide) ---------- */
 .em-cta{
   text-align: center; padding: clamp(3.5rem, 8vw, 6rem) 1.5rem;
   background-image: radial-gradient(circle at 15% 85%, rgba(45,212,191,0.16) 0, rgba(45,212,191,0) 45%);
 }
-.em-cta__eyebrow{ justify-content: center; }
+/* The logo mark above the eyebrow (decorative), centred explicitly. */
+.em-cta__mark{ display: block; width: 56px; height: 56px; margin: 0 auto 1.5rem; }
+.em-cta__eyebrow::after{ margin-inline: auto; }
 .em-cta__title{ font-family: var(--em-font-display); font-weight: 700; font-size: clamp(1.9rem, 4.5vw, 3rem); letter-spacing: -0.02em; margin: 0 0 0.8rem; }
 .em-cta__text{ color: var(--em-muted); font-size: 1.1rem; max-width: 30rem; margin: 0 auto 1.8rem; line-height: 1.6; }
 .em-cta .em-btn--solid{ font-size: 1.05rem; padding: 0.9rem 2.2rem; }
@@ -383,11 +412,11 @@ $em-ink-2: #10263B;
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce){
-  .em-sat, .em-radar__ring, .em-live .em-dot{ animation: none; }
-  .em-feature, .em-step, .em-btn{ transition: none; }
+  .em-live .em-dot{ animation: none; }
+  .em-feature, .em-btn, .em-tiles__tile img, .em-shot__img{ transition: none; }
   .em-feature:hover{ transform: none; }
   .em-btn--solid:hover{ transform: none; }
-  .em-step:hover{ transform: none; }
+  .em-tiles__tile:hover img{ transform: none; }
   .em-nav-toggle span{ transition: none; }
   .js .em-reveal{ opacity: 1; transform: none; transition: none; }
 }
@@ -450,8 +479,6 @@ $em-ink-2: #10263B;
   .em-footer__grid{ grid-template-columns: 1fr; gap: 2rem; }
   .em-hero__cta{ flex-direction: column; align-items: stretch; }
   .em-cta{ padding-left: 1rem; padding-right: 1rem; }
-  .em-chiprow{ gap: 0.6rem; }
-  .em-chip{ padding: 0.7rem 0.5rem; }
   .em-chip__num{ font-size: clamp(1.2rem, 4vw, 1.6rem); }
   .em-chip__label{ font-size: clamp(0.6rem, 2.2vw, 0.7rem); letter-spacing: 0.04em; }
 }
@@ -575,30 +602,12 @@ $em-ink-2: #10263B;
   }
 }
 
-/* ---------- Callout linking to a topic page ---------- */
-.em-callout{
-  display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap;
-  border-radius: calc(var(--em-radius) + 6px);
-  padding: 2.2rem 2.4rem;
-  background: var(--em-panel);
-  border: 1px solid var(--em-line);
-  border-top: 6px solid var(--em-rule);
-  position: relative; overflow: hidden;
-}
-.em-callout .em-eyebrow{ margin-bottom: 0.6rem; }
-.em-callout__title{ font-family: var(--em-font-display); font-weight: 700; font-size: 1.5rem; margin: 0 0 0.4rem; }
-.em-callout__text{ color: var(--em-muted); margin: 0; max-width: 34rem; line-height: 1.6; overflow-wrap: break-word; }
-
 @media (prefers-reduced-motion: reduce){
   .em-tile{ transition: none; }
   .em-tile:hover{ transform: none; }
   .em-tile__thumb, .em-holomap__img{ transition: none; }
   .em-tile:hover .em-tile__thumb, .em-tile:focus-visible .em-tile__thumb{ transform: none; }
   .em-holomap__poster:hover .em-holomap__load{ transform: none; }
-  .em-callout{ transition: none; }
-}
-@media (max-width: 767.98px){
-  .em-callout{ flex-direction: column; align-items: stretch; text-align: left; padding: 1.6rem; }
 }
 
 /* ---------- Anchors styled as components: `.em-root a` would otherwise win (specificity) ---------- */
@@ -609,4 +618,4 @@ $em-ink-2: #10263B;
 .em-root a.em-navlink{ color: var(--em-muted); text-decoration: none; }
 .em-root a.em-navlink:hover{ color: var(--em-heading); }
 .em-root a.em-navlink--active, .em-root a.em-navlink--active:hover{ color: var(--em-accent); }
-.em-root a.em-tile, .em-root a.em-tile:hover{ color: inherit; text-decoration: none; }
+.em-root a.em-tile, .em-root a.em-tile:hover, .em-root a.em-tiles__tile{ color: inherit; text-decoration: none; }

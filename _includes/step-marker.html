@@ -1,0 +1,9 @@
+{% comment %}
+  Pipeline step marker: the logo's layered diamond (flag proportion) with the step number.
+  Set `step_n` before including. Decorative: the <ol> already numbers the steps.
+{% endcomment %}
+<svg class="em-step__marker" viewBox="0 0 64 52" width="64" height="52" aria-hidden="true" focusable="false">
+  <path class="em-step__layer" d="M4 31 32 49 60 31" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="em-step__diamond" d="M32 3 60 21 32 39 4 21Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+  <text x="32" y="22" text-anchor="middle" dominant-baseline="middle" fill="currentColor">{{ step_n }}</text>
+</svg>

@@ -82,3 +82,28 @@ commands. The workflow is described in `.clinerules` under "Parallel work in wor
 
 See [`.devcontainer/README.md`](.devcontainer/README.md#timelapses): data file, locale keys, generated detail pages,
 HoloMap preparation and posters.
+
+## Brand
+
+Colors, fonts, radius and the logo come from the scitekno brand kit, which is kept in its own private repository.
+The kit's `tokens/brand.json` is the single source; the kit generates its Sass tokens from it. This repository keeps
+a copy of only the files the site uses:
+
+| Kit file | Copy in this repository |
+| --- | --- |
+| `web/_tokens.scss`, `web/_fonts.scss` | `_sass/scitekno/` (with a two-line header naming the kit version) |
+| `web/fonts/*.woff2`, `fonts/OFL-*.txt` | `assets/fonts/` |
+| `logo/scitekno-logo-dark-bg.svg`, `scitekno-mark-dark-bg.svg`, `scitekno-app-icon.svg` | `assets/images/brand/` |
+| `logo/png/logo-light-bg.png`, `app-icon-192.png`, `app-icon-512.png` | `assets/images/brand/` |
+| `logo/png/favicon.ico`, `apple-touch-icon-180.png` | `favicon.ico`, `apple-touch-icon.png` |
+
+Never edit the copies. To change the brand:
+
+1. Change the kit (colors and fonts in `tokens/brand.json`) and merge it there.
+2. Copy the change here from a checkout of the kit, on a branch: `scripts/sync-brand <kit checkout>`.
+   `scripts/sync-brand <kit checkout> --check` only lists the files that differ.
+3. Build and run the checks above, and look at the pages. The share images (`assets/images/og-default*.png`) are made
+   for the site, not copied: if the logo changes, make them again.
+
+The components use the tokens through the `--em-*` palette that each section's surface class sets
+(`em-surface--ink|ink2|white|paper|teal` in `assets/css/main.scss`).

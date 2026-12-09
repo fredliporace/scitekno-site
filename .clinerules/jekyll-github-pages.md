@@ -115,6 +115,10 @@
 - Brand colors, fonts and radius come from the scitekno brand kit, copied into `_sass/scitekno/` (`$sk-*` and
   `--sk-*`). Don't hard-code colors: use the tokens, or the `--em-*` palette that each section's surface class
   (`em-surface--ink|ink2|white|paper|teal` in `assets/css/main.scss`) sets for its components.
+- Never edit the kit's copies (`_sass/scitekno/`, the fonts and licenses in `assets/fonts/`, the logo files in
+  `assets/images/brand/`, `favicon.ico`, `apple-touch-icon.png`): change the kit, then run
+  `scripts/sync-brand <kit checkout>` (README, "Brand"). The kit is in a private repository: never name or link it
+  here.
 - Respect `prefers-reduced-motion` for animations.
 - Asset budget: no newly committed file over 5 MB, and every page under 1.5 MB transferred before
   user interaction (Lighthouse `total-byte-weight`, a warning in CI). The existing HoloMap exports

@@ -29,12 +29,11 @@ jobs:
         run: bundle exec jekyll build
 
       # Internal links are already checked on every pull request (checks.yml), so failures here
-      # are external. The bare font preconnect hosts answer 404 by design; they are ignored.
+      # are external.
       - name: html-proofer (external links)
         run: |
           gem install html-proofer -v '~> 5.0' --no-document
           htmlproofer _site \
-            --checks Links,Images,Scripts,OpenGraph \
+            --checks Links,Images,Scripts,OpenGraph,Favicon \
             --ignore-files '/assets\/holomaps\//' \
-            --swap-urls '^https\://scitekno\.com\.br/:/' \
-            --ignore-urls '/^https:\/\/fonts\.(googleapis|gstatic)\.com\/?$/'
+            --swap-urls '^https\://scitekno\.com\.br/:/'

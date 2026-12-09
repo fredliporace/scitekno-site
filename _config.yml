@@ -12,12 +12,13 @@ theme: null
 plugins:
   - jekyll-seo-tag
   - jekyll-sitemap
-# Raster logo for the JSON-LD publisher (networks and Google don't render SVG).
-# Working placeholder until the definitive brand assets exist.
-logo: /assets/images/logo.png
+# Raster logo for the JSON-LD publisher (networks and Google don't render SVG): the brand kit's
+# light-background logo.
+logo: /assets/images/brand/scitekno-logo-light-bg.png
 defaults:
-  # Default share image (1200x630, language-neutral).
-  # Working placeholder until the definitive brand assets exist.
+  # Default share image (1200x630): logo, the hero tagline and timelapse posters, one per language
+  # (the tagline is hero_title_part1/2 from the locale catalogs; regenerate both if it changes).
+  # The pt-BR scope is a glob: every *.pt-BR.md page, at the root or in a subfolder.
   - scope:
       path: ""
     values:
@@ -25,7 +26,15 @@ defaults:
         path: /assets/images/og-default.png
         width: 1200
         height: 630
-        alt: scitekno
+        alt: "scitekno: from orbit to insight, built to scale."
+  - scope:
+      path: "**/*.pt-BR.md"
+    values:
+      image:
+        path: /assets/images/og-default.pt-BR.png
+        width: 1200
+        height: 630
+        alt: "scitekno: da órbita ao insight, feito para escalar."
   # The HoloMap exports are embedded in the timelapse pages, not landing pages of their own.
   # Covers every file under this folder, subfolders included; generate-timelapse-pages
   # rejects holomap assets placed anywhere else.

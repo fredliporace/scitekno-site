@@ -1,0 +1,87 @@
+#!/usr/bin/env ruby
+# Copy the brand kit files the site uses from a local checkout of the kit.
+#
+#   scripts/sync-brand KIT_DIR           copy what changed, then list it
+#   scripts/sync-brand KIT_DIR --check   copy nothing; exit 1 if the site's copies differ from the kit
+#
+# The kit is the single source of the brand: edit it there (colors and fonts in tokens/brand.json),
+# never in the copies below. The two Sass files get a two-line header naming the kit version;
+# every other file is copied byte for byte. Only the files listed here are synced: the kit holds
+# more (concepts, slide theme, desktop fonts) that the site doesn't publish.
+# Afterwards, build and check the site (README.md, "CI checks").
+require "fileutils"
+require "json"
+
+ROOT = File.expand_path("..", __dir__)
+
+# kit path => site path
+FILES = {
+  "web/fonts/Inter-Variable.latin.woff2"         => "assets/fonts/Inter-Variable.latin.woff2",
+  "web/fonts/Inter-Italic-Variable.latin.woff2"  => "assets/fonts/Inter-Italic-Variable.latin.woff2",
+  "web/fonts/SpaceGrotesk-Variable.latin.woff2"  => "assets/fonts/SpaceGrotesk-Variable.latin.woff2",
+  "web/fonts/JetBrainsMono-Variable.latin.woff2" => "assets/fonts/JetBrainsMono-Variable.latin.woff2",
+  "fonts/OFL-Inter.txt"                          => "assets/fonts/OFL-Inter.txt",
+  "fonts/OFL-SpaceGrotesk.txt"                   => "assets/fonts/OFL-SpaceGrotesk.txt",
+  "fonts/OFL-JetBrainsMono.txt"                  => "assets/fonts/OFL-JetBrainsMono.txt",
+  "logo/scitekno-logo-dark-bg.svg"               => "assets/images/brand/scitekno-logo-dark-bg.svg",
+  "logo/scitekno-mark-dark-bg.svg"               => "assets/images/brand/scitekno-mark-dark-bg.svg",
+  "logo/scitekno-app-icon.svg"                   => "assets/images/brand/scitekno-app-icon.svg",
+  "logo/png/logo-light-bg.png"                   => "assets/images/brand/scitekno-logo-light-bg.png",
+  "logo/png/app-icon-192.png"                    => "assets/images/brand/app-icon-192.png",
+  "logo/png/app-icon-512.png"                    => "assets/images/brand/app-icon-512.png",
+  "logo/png/favicon.ico"                         => "favicon.ico",
+  "logo/png/apple-touch-icon-180.png"            => "apple-touch-icon.png",
+}.freeze
+SASS = {
+  "web/_tokens.scss" => "_sass/scitekno/_tokens.scss",
+  "web/_fonts.scss"  => "_sass/scitekno/_fonts.scss",
+}.freeze
+
+def usage(msg = nil)
+  warn "sync-brand: #{msg}" if msg
+  warn "usage: scripts/sync-brand KIT_DIR [--check]"
+  exit 2
+end
+
+args = ARGV.dup
+check = !args.delete("--check").nil?
+usage if args.empty? || args.include?("-h") || args.include?("--help")
+usage("unexpected arguments: #{args.drop(1).join(' ')}") if args.size > 1
+kit = File.expand_path(args.first)
+brand_json = File.join(kit, "tokens", "brand.json")
+usage("#{kit} is not a checkout of the brand kit (no tokens/brand.json)") unless File.file?(brand_json)
+version = JSON.parse(File.read(brand_json)).fetch("version")
+
+wanted = {}
+missing = []
+FILES.each do |src, dest|
+  path = File.join(kit, src)
+  File.file?(path) ? wanted[dest] = File.binread(path) : missing << src
+end
+SASS.each do |src, dest|
+  path = File.join(kit, src)
+  next missing << src unless File.file?(path)
+  header = "// Copied from the scitekno brand kit (tokens v#{version}, #{src}) by scripts/sync-brand. Don't edit it\n" \
+           "// here: change the kit, then run scripts/sync-brand. Below this header the file is the kit's.\n"
+  wanted[dest] = (header + File.read(path)).b
+end
+abort "sync-brand: missing in the kit: #{missing.join(', ')}" unless missing.empty?
+
+changed = wanted.select { |dest, data| !File.file?(File.join(ROOT, dest)) || File.binread(File.join(ROOT, dest)) != data }
+if changed.empty?
+  puts "sync-brand: all #{wanted.size} files match the kit (tokens v#{version})."
+  exit 0
+end
+if check
+  changed.each_key { |dest| puts "differs: #{dest}" }
+  puts "sync-brand: #{changed.size} of #{wanted.size} files differ from the kit (tokens v#{version}); run without --check to copy them."
+  exit 1
+end
+changed.each do |dest, data|
+  path = File.join(ROOT, dest)
+  FileUtils.mkdir_p(File.dirname(path))
+  File.binwrite(path, data)
+  puts "updated: #{dest}"
+end
+puts "sync-brand: updated #{changed.size} of #{wanted.size} files from the kit (tokens v#{version}). " \
+     "Build and check the site next (README.md, \"CI checks\")."

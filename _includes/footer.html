@@ -1,9 +1,10 @@
 {% assign t = site.data.locales[page.lang] | default: site.data.locales[site.default_lang] %}
-<footer class="em-footer">
+<footer class="em-footer em-surface--ink">
   <div class="container">
     <div class="em-footer__grid">
       <div>
-        <div class="em-footer__brand"><span class="em-brand__mark">✹</span>{{ t.nav_brand }}</div>
+        <div class="em-footer__brand"><img src="{{ site.baseurl }}/assets/images/brand/scitekno-logo-dark-bg.svg"
+             alt="{{ t.nav_brand }}" width="107" height="32" loading="lazy"></div>
         <p class="em-footer__tagline">{{ t.footer_tagline }}</p>
       </div>
       <div>

@@ -1,4 +1,4 @@
-# SCITEKNO Site — Development Rules (Jekyll + GitHub Pages)
+# scitekno Site — Development Rules (Jekyll + GitHub Pages)
 
 ## Build & preview
 
@@ -109,7 +109,16 @@
 ## Assets & links
 
 - Use relative URLs / `{{ site.baseurl }}` so links work under any baseurl or language subpath.
-- Keep Google Fonts `<link>` in the layout `<head>`.
+- Fonts are self-hosted: the woff2 files and their OFL licenses in `assets/fonts/`, the `@font-face` rules in
+  `_sass/scitekno/_fonts.scss`, preloaded in `_includes/header.html`. Never add Google Fonts or other third-party
+  font requests.
+- Brand colors, fonts and radius come from the scitekno brand kit, copied into `_sass/scitekno/` (`$sk-*` and
+  `--sk-*`). Don't hard-code colors: use the tokens, or the `--em-*` palette that each section's surface class
+  (`em-surface--ink|ink2|white|paper|teal` in `assets/css/main.scss`) sets for its components.
+- Never edit the kit's copies (`_sass/scitekno/`, the fonts and licenses in `assets/fonts/`, the logo files in
+  `assets/images/brand/`, `favicon.ico`, `apple-touch-icon.png`): change the kit, then run
+  `scripts/sync-brand <kit checkout>` (README, "Brand"). The kit is in a private repository: never name or link it
+  here.
 - Respect `prefers-reduced-motion` for animations.
 - Asset budget: no newly committed file over 5 MB, and every page under 1.5 MB transferred before
   user interaction (Lighthouse `total-byte-weight`, a warning in CI). The existing HoloMap exports
@@ -148,11 +157,11 @@
   Run the last two locally after a production build:
   - html-proofer (not in the Gemfile; install it with
     `gem install html-proofer -v '~> 5.0' --no-document`, no `sudo`):
-    `htmlproofer _site --disable-external --checks Links,Images,Scripts,OpenGraph --ignore-files '/assets\/holomaps\//' --swap-urls '^https\://scitekno\.com\.br/:/'`
-    (no Favicon check until the site has a favicon).
+    `htmlproofer _site --disable-external --checks Links,Images,Scripts,OpenGraph,Favicon --ignore-files '/assets\/holomaps\//' --swap-urls '^https\://scitekno\.com\.br/:/'`
   - Lighthouse CI: `npx --yes @lhci/cli@0.16.1 autorun` (config in `lighthouserc.json`, tests the
     static `_site`). It needs Chrome/Chromium, which the devcontainer lacks: set `CHROME_PATH`,
-    or rely on the CI run. Accessibility and SEO below 0.95 fail it.
+    or rely on the CI run. Accessibility and SEO below 0.95 fail it; performance below 0.95 (median
+    of the three runs) is a warning.
   - Keep the commands here, in `README.md` and in the workflow in step.
 - `.github/workflows/links-weekly.yml` checks external links weekly; it never blocks pull requests.
 

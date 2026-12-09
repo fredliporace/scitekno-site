@@ -8,7 +8,7 @@
   <main id="main" class="em-main" tabindex="-1">
 
     <!-- HEADER -->
-    <section class="em-hero">
+    <section class="em-hero em-surface--ink">
       <div class="container">
         <p class="em-eyebrow">{{ t.timelapses_eyebrow }}</p>
         <h1 class="em-hero__title">{{ t.timelapses_title }}</h1>
@@ -22,35 +22,25 @@
     <!-- SECTIONS / TIMELAPSE CARDS (grouped by `section`, data-driven) -->
     <div class="em-timelapses">
       {% assign last_section = '' %}
+      {% assign sec_count = 0 %}
       {% for item in site.data.timelapses %}
         {% if item.section != last_section %}
+          {% assign sec_count = sec_count | plus: 1 %}
+          {% assign sec_odd = sec_count | modulo: 2 %}
           {% unless forloop.first %}</div></div></section>{% endunless %}
           {% case item.section %}
             {% when 'mining' %}{% assign sec_title = t.timelapses_section_mining_title %}
             {% when 'soccer_stadiums' %}{% assign sec_title = t.timelapses_section_soccer_stadiums_title %}
             {% else %}{% assign sec_title = item.section %}
           {% endcase %}
-      <section class="em-section">
+      {%- comment %} Sections alternate the two dark surfaces, so imagery always sits on ink. {% endcomment %}
+      <section class="em-section {% if sec_odd == 1 %}em-surface--ink2{% else %}em-surface--ink{% endif %}">
         <div class="container">
-          <h2 class="em-section__title">{{ sec_title }}</h2>
-          <div class="em-tile-grid">
+          <h2 class="em-section__title em-rule-title">{{ sec_title }}</h2>
+          <div class="em-shots">
           {% assign last_section = item.section %}
         {% endif %}
-        {% assign ck = 'timelapses_' | append: item.copy_id %}
-        {% assign title_key = ck | append: '_title' %}
-        {% assign desc_key = ck | append: '_desc' %}
-        <a class="em-tile" href="/{% if page.lang == 'pt-BR' %}pt-BR/{% endif %}timelapses/{{ item.section_slug }}/{{ item.slug }}/">
-          <div class="em-tile__media">
-            {% if item.poster %}<img class="em-tile__thumb" src="{{ site.baseurl }}/{{ item.poster }}" alt=""
-                 width="{{ item.poster_width }}" height="{{ item.poster_height }}" loading="lazy" decoding="async">{% endif %}
-            <span class="em-tile__badge">{{ sec_title }}</span>
-            <span class="em-tile__play"></span>
-          </div>
-          <div class="em-tile__body">
-            <h3 class="em-tile__title">{{ t[title_key] }}</h3>
-            <p class="em-tile__desc">{{ t[desc_key] }}</p>
-          </div>
-        </a>
+        {% include timelapse-card.html %}
       {% endfor %}
           </div>
         </div>

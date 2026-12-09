@@ -16,16 +16,20 @@ sudo chown -R vscode:vscode /home/vscode/.cline-history || true
 # Ensure all needed subdirectories exist in the persistent volume
 mkdir -p /home/vscode/.cline-history/{cache,checkpoints,settings,state,tasks}
 
-# Ensure the target globalStorage directory exists
-sudo mkdir -p /home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev
+# Ensure the target globalStorage directory exists. Newer Dev Containers versions make
+# globalStorage a symlink into the /vscode-state volume, and `chown -R` does not follow it, so
+# resolve the real path and fix ownership there.
+sudo mkdir -p /home/vscode/.vscode-server/data/User/globalStorage
 sudo chown -R vscode:vscode /home/vscode/.vscode-server/data || true
+CLINE_STORAGE="$(readlink -f /home/vscode/.vscode-server/data/User/globalStorage)/saoudrizwan.claude-dev"
+sudo mkdir -p "$CLINE_STORAGE"
+sudo chown -R vscode:vscode "$CLINE_STORAGE"
 
 # Create symlinks so Cline writes/reads from the persistent volume
-ln -sfn /home/vscode/.cline-history/cache    /home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev/cache || true
-ln -sfn /home/vscode/.cline-history/checkpoints    /home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev/checkpoints || true
-ln -sfn /home/vscode/.cline-history/settings /home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev/settings || true
-ln -sfn /home/vscode/.cline-history/state    /home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev/state || true
-ln -sfn /home/vscode/.cline-history/tasks    /home/vscode/.vscode-server/data/User/globalStorage/saoudrizwan.claude-dev/tasks || true
+for d in cache checkpoints settings state tasks; do
+  ln -sfn "/home/vscode/.cline-history/$d" "$CLINE_STORAGE/$d"
+done
+ls -l "$CLINE_STORAGE"
 
 echo "Persisted directories:"
 ls -ld /home/vscode/.cline-history/* 2>/dev/null || true

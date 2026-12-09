@@ -1,0 +1,17 @@
+# Timelapses shown on the home page, by `copy_id` from _data/timelapses.yml. Each one links to
+# its detail page; titles and descriptions come from the locale catalogs
+# (timelapses_<copy_id>_title / _desc), posters from timelapses.yml.
+
+# Hero: a 2x2 grid of posters. `hero_highlight` is outlined in amber, like the logo's amber tile.
+hero_tiles:
+  - maracana
+  - arena_baixada
+  - brumadinho
+  - arena_mrv
+hero_highlight: brumadinho
+
+# Timelapses section: poster cards (three fill one desktop row).
+featured:
+  - brumadinho
+  - neoquimica_arena
+  - vicente_lopez_platense

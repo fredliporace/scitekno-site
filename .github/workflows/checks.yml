@@ -56,15 +56,13 @@ jobs:
         run: ruby scripts/lint-markdown
 
       # Internal links, images, scripts, Open Graph URLs and the favicon. Absolute links to the site's
-      # own domain (canonical, hreflang, og:image) are checked as internal paths. The HoloMap exports
-      # are third-party generated pages, so they are skipped.
+      # own domain (canonical, hreflang, og:image) are checked as internal paths.
       - name: html-proofer (internal)
         run: |
           gem install html-proofer -v '~> 5.0' --no-document
           htmlproofer _site \
             --disable-external \
             --checks Links,Images,Scripts,OpenGraph,Favicon \
-            --ignore-files '/assets\/holomaps\//' \
             --swap-urls '^https\://scitekno\.com\.br/:/'
 
       # Scores pages of the static build (lighthouserc.json): accessibility and SEO >= 0.95 fail

@@ -1,0 +1,122 @@
+{
+ "title": "Estadio Ciudad de Vicente López",
+ "width": 299,
+ "height": 299,
+ "start": 13,
+ "frames": [
+  {
+   "file": "20200201T140502.webp",
+   "time": "2020-02-01T14:05:02",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200303T140612.webp",
+   "time": "2020-03-03T14:06:12",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200604T140906.webp",
+   "time": "2020-06-04T14:09:06",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200705T141012.webp",
+   "time": "2020-07-05T14:10:12",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200805T141107.webp",
+   "time": "2020-08-05T14:11:07",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200905T141158.webp",
+   "time": "2020-09-05T14:11:58",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20201006T141254.webp",
+   "time": "2020-10-06T14:12:54",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20201207T141418.webp",
+   "time": "2020-12-07T14:14:18",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210207T141606.webp",
+   "time": "2021-02-07T14:16:06",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210511T141747.webp",
+   "time": "2021-05-11T14:17:47",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210812T141853.webp",
+   "time": "2021-08-12T14:18:53",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 600
+  },
+  {
+   "file": "20220819T142104.webp",
+   "time": "2022-08-19T14:21:04",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20221221T142029.webp",
+   "time": "2022-12-21T14:20:29",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 700
+  },
+  {
+   "file": "20240128T141310.webp",
+   "time": "2024-01-28T14:13:10",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20240330T141142.webp",
+   "time": "2024-03-30T14:11:42",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 600
+  },
+  {
+   "file": "20250306T135827.webp",
+   "time": "2025-03-06T13:58:27",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 400
+  },
+  {
+   "file": "20251009T134816.webp",
+   "time": "2025-10-09T13:48:16",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20251109T134645.webp",
+   "time": "2025-11-09T13:46:45",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20260413T133543.webp",
+   "time": "2026-04-13T13:35:43",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  }
+ ]
+}

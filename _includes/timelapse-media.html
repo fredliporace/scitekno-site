@@ -1,0 +1,11 @@
+{% comment %}
+  The images of one timelapse. Expects `item` (a _data/timelapses.yml entry); sets `tl_frames` (its
+  entry in _data/timelapse_frames.json, written by the image pipeline, keyed by `slug`), `tl_poster`,
+  `tl_poster_width` and `tl_poster_height` for the including template. The poster is the reference
+  image the player opens with; the cards and home tiles use it too, so new images need no change here
+  or in timelapses.yml. scripts/check-locales fails when an item has no entry.
+{% endcomment %}
+{%- assign tl_frames = site.data.timelapse_frames[item.slug] %}
+{%- assign tl_poster = tl_frames.poster %}
+{%- assign tl_poster_width = tl_frames.width %}
+{%- assign tl_poster_height = tl_frames.height -%}

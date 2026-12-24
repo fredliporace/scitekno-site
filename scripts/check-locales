@@ -18,8 +18,11 @@
 #      (/x/ <-> /pt-BR/x/), unless its front matter says `noindex: true` (the 404 page).
 #   7. Every _data/timelapses.yml item has both detail pages
 #      (timelapses/<section_slug>/<slug>{,.pt-BR}.md with the generated permalink and
-#      timelapse_id), its `asset` file, and its `poster` file when one is set.
-#      The poster itself is optional.
+#      timelapse_id), and an entry in _data/timelapse_frames.json (its slug is the key)
+#      whose frames.json, poster and every image that frames.json lists exist.
+#   8. Every key of _data/timelapse_frames.json is the slug of a timelapses.yml item, its
+#      files are under assets/timelapses/<slug>/, and assets/timelapses/ holds no folder
+#      that the data file does not name (an old version left behind after an update).
 #
 # The site realm is derived from the catalog directory (top-level
 # _data/locales) plus its source pages + layout:
@@ -33,6 +36,7 @@
 # HTML comments are stripped so commented-out tokens aren't counted.
 #
 # Usage: ruby scripts/check-locales
+require 'json'
 require 'yaml'
 require 'date'
 
@@ -210,12 +214,70 @@ pages.each do |path, fm|
   end
 end
 
-# _data/timelapses.yml items: detail pages, asset and (optional) poster.
+# _data/timelapses.yml items: detail pages and images.
 timelapses_file = File.join(ROOT, '_data', 'timelapses.yml')
+frames_file = File.join(ROOT, '_data', 'timelapse_frames.json')
+TIMELAPSE_ASSETS = 'assets/timelapses'
+players = {}
+if File.file?(frames_file)
+  begin
+    players = JSON.parse(File.read(frames_file))
+  rescue JSON::ParserError => e
+    errors << "#{rel(frames_file)}: invalid JSON: #{e.message.lines.first.strip}"
+  end
+end
+timelapse_items = File.file?(timelapses_file) ? (YAML.load_file(timelapses_file) || []) : []
+
+# Player items (check 8): files under assets/timelapses/<slug>/<version>/, every image there.
+used_versions = []
+players.each do |slug, entry|
+  where = "#{rel(frames_file)}: #{slug}"
+  unless timelapse_items.any? { |item| item['slug'] == slug }
+    errors << "#{where}: no _data/timelapses.yml item has this slug"
+  end
+  missing = %w[src poster width height].reject { |f| entry[f] }
+  if missing.any?
+    errors << "#{where}: missing #{missing.join(', ')}"
+    next
+  end
+  folder = File.dirname(entry['src'].to_s.delete_prefix('/'))
+  unless File.dirname(folder) == "#{TIMELAPSE_ASSETS}/#{slug}" && File.dirname(entry['poster'].to_s.delete_prefix('/')) == folder
+    errors << "#{where}: src and poster must be in one folder #{TIMELAPSE_ASSETS}/#{slug}/<version>/"
+  end
+  used_versions << folder
+  src = File.join(ROOT, entry['src'].to_s.delete_prefix('/'))
+  poster = File.join(ROOT, entry['poster'].to_s.delete_prefix('/'))
+  errors << "#{where}: poster not found: #{entry['poster']}" unless File.file?(poster)
+  unless File.file?(src)
+    errors << "#{where}: src not found: #{entry['src']}"
+    next
+  end
+  begin
+    frames = JSON.parse(File.read(src))['frames'] || []
+  rescue JSON::ParserError => e
+    errors << "#{entry['src']}: invalid JSON: #{e.message.lines.first.strip}"
+    next
+  end
+  errors << "#{entry['src']}: no frames" if frames.empty?
+  absent = frames.map { |f| f['file'].to_s }.reject { |f| File.file?(File.join(File.dirname(src), f)) }
+  errors << "#{entry['src']}: images not found: #{absent.join(', ')}" if absent.any?
+  if entry['images'] && entry['images'] != frames.size
+    errors << "#{where}: images is #{entry['images']}, but #{entry['src']} lists #{frames.size}"
+  end
+end
+Dir.glob(File.join(ROOT, TIMELAPSE_ASSETS, '*', '*')).select { |d| File.directory?(d) }.each do |dir|
+  next if used_versions.include?(rel(dir))
+  errors << "#{rel(dir)}: not named by #{rel(frames_file)} (an old version? remove it)"
+end
+Dir.glob(File.join(ROOT, TIMELAPSE_ASSETS, '*')).select { |d| File.directory?(d) }.each do |dir|
+  next if players.key?(File.basename(dir))
+  errors << "#{rel(dir)}: no entry in #{rel(frames_file)} (remove it, or add its entry)"
+end
+
 if File.file?(timelapses_file)
-  (YAML.load_file(timelapses_file) || []).each_with_index do |item, i|
+  timelapse_items.each_with_index do |item, i|
     id = item['copy_id'] || "item ##{i + 1}"
-    missing = %w[copy_id section_slug slug asset].reject { |f| item[f] }
+    missing = %w[copy_id section_slug slug].reject { |f| item[f] }
     if missing.any?
       errors << "timelapses.yml: #{id}: missing #{missing.join(', ')}"
       next
@@ -235,10 +297,10 @@ if File.file?(timelapses_file)
                   "(run ruby scripts/generate-timelapse-pages)"
       end
     end
-    %w[asset poster].each do |field|
-      next unless item[field] # the poster is optional
-      file = File.join(ROOT, item[field].to_s.delete_prefix('/'))
-      errors << "timelapses.yml: #{id}: #{field} not found: #{item[field]}" unless File.file?(file)
+    # Its files are checked above, from _data/timelapse_frames.json.
+    unless players.key?(item['slug'])
+      errors << "timelapses.yml: #{id}: no entry for slug #{item['slug']} in #{rel(frames_file)} " \
+                "(merge the image pipeline's content branch)"
     end
   end
 end

@@ -16,12 +16,12 @@ as_of:
 items:
   - id: objects
     value:
-      en: "6.54M"
-      pt-BR: "6,54 mi"
+      en: "6.72M"
+      pt-BR: "6,72 mi"
   - id: storage
     value:
-      en: "228 TB"
-      pt-BR: "228 TB"
+      en: "265 TB"
+      pt-BR: "265 TB"
   - id: stac
     value:
       en: "1.1M"

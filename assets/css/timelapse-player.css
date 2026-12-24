@@ -1,0 +1,179 @@
+/* Player of still images (timelapse-player.js). The --em-* colours are those of the
+   site; the second value is used on a page that does not have them. */
+.tl-player {
+  --tl-text: var(--em-text, #e3e9ef);
+  --tl-muted: var(--em-muted, #a8b5c3);
+  --tl-accent: var(--em-accent, #2dd4bf);
+  --tl-ink: var(--sk-ink, #0b1b2b);
+  color: var(--tl-text);
+}
+
+.tl-player > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+}
+
+/* The whole image is always visible, whatever the height of the screen, and nothing below
+   it is wider than the image */
+.tl-ready > * {
+  width: min(100%, 70vh * var(--tl-width) / var(--tl-height));
+  margin-inline: auto;
+}
+
+.tl-stage {
+  position: relative;
+  aspect-ratio: var(--tl-width) / var(--tl-height);
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--tl-ink);
+  cursor: pointer;
+}
+
+.tl-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Only for an image that takes long */
+.tl-waiting .tl-stage img {
+  opacity: 0.5;
+  transition: opacity 0.2s 0.3s;
+}
+
+.tl-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+  margin-block: 0.5rem 0;
+}
+
+.tl-date {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-camera,
+.tl-count {
+  color: var(--tl-muted);
+  font-size: 0.9rem;
+}
+
+.tl-count {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.tl-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tl-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tl-button:hover {
+  background: var(--em-panel-hover, rgba(255, 255, 255, 0.07));
+}
+
+.tl-button:nth-child(2),
+.tl-button:nth-child(2):hover {
+  background: var(--em-btn-bg, #2dd4bf);
+  color: var(--em-btn-fg, #0b1b2b);
+}
+
+/* 44 px high, for a finger, like the buttons; what is drawn in it is much lower. pan-y: a
+   vertical move on it still scrolls the page of a phone */
+.tl-timeline {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tl-line {
+  position: relative;
+  height: 100%;
+}
+
+.tl-line::before {
+  content: "";
+  position: absolute;
+  top: 21px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--tl-muted);
+  opacity: 0.5;
+}
+
+.tl-tick {
+  position: absolute;
+  top: 19px;
+  width: 1px;
+  height: 6px;
+  background: var(--tl-muted);
+}
+
+/* Too many dates for the width: only the line and the years */
+.tl-dense .tl-tick {
+  display: none;
+}
+
+.tl-marker {
+  position: absolute;
+  top: 16px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--tl-accent);
+  box-shadow: 0 0 0 2px var(--em-bg, #0b1b2b);
+}
+
+.tl-year {
+  position: absolute;
+  top: 32px;
+  transform: translateX(-50%);
+  color: var(--tl-muted);
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+.tl-button:focus-visible,
+.tl-timeline:focus-visible {
+  outline: 2px solid var(--em-focus, #2dd4bf);
+  outline-offset: 2px;
+}
+
+.tl-status {
+  margin-block: 0.25rem 0;
+  color: var(--tl-muted);
+  font-size: 0.9rem;
+}
+
+.tl-status:empty {
+  display: none;
+}

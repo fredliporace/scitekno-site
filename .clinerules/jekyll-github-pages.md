@@ -122,14 +122,31 @@
 - Respect `prefers-reduced-motion` for animations.
 - Asset budget: no newly committed file over 5 MB, and every page under 1.5 MB transferred before
   user interaction (Lighthouse `total-byte-weight`, a warning in CI). The existing HoloMap exports
-  (6.6–22.4 MB) are grandfathered until they are replaced by a frames-plus-viewer format. A new
-  HoloMap should get a poster (`scripts/holomap-posters`), so its detail page loads only the image
-  until the visitor asks for the interactive view.
+  (6.6–22.4 MB) are grandfathered until the still-image player replaces them; no new HoloMap is added.
+  The player opens with its poster and downloads the other images only when the visitor uses it.
+
 - When adding centered content blocks (animations, widgets, hero elements), always use explicit
   centering: `margin: X auto Y` for block elements, or Bootstrap utilities like
   `justify-content-center` / `text-center`. Do not rely on parent container alignment alone
   for signature/centered elements. Verify centering visually when adding new block-level elements
   with constrained widths.
+
+## Timelapses (still-image player)
+
+- The images (`assets/timelapses/<slug>/<version>/`), `_data/timelapse_frames.json` and the player
+  (`assets/js/timelapse-player.js`, `assets/css/timelapse-player.css`) come from the image pipeline in
+  a content branch (`timelapses/<date>`). Never edit them here: report what the pages need, and the
+  change is made at the source.
+- A page gets the player when its `slug` in `_data/timelapses.yml` is a key of
+  `_data/timelapse_frames.json` (`_includes/timelapse-media.html`); otherwise it keeps its HoloMap.
+- New timelapse: merge the content branch, then add the item to `_data/timelapses.yml` (`copy_id`,
+  `section`, `section_slug`, `slug`), its title and description in both locale files (and the section
+  title if new), and run `ruby scripts/generate-timelapse-pages`.
+- Updated images: merging the content branch is the whole update (new version folder, the old one
+  removed, new data entry). No template or `_data/timelapses.yml` change; delete an old version folder
+  if one is left (`ruby scripts/check-locales` fails on it). If the images change what the page shows,
+  update its title and description and regenerate the pages.
+- Steps and details: `.devcontainer/README.md`, "Timelapses".
 
 ## Quality / checks
 
@@ -150,7 +167,9 @@
     and anything git-ignored). Add private or generated markdown there, not per-file disables.
 - `ruby scripts/check-locales` also fails when a page has no language twin under the mirrored
   permalink (except pages with `noindex: true`, like the 404 page), when a `_data/timelapses.yml`
-  item lacks its detail pages, asset or (if set) poster file, and when a locale value has
+  item lacks its detail pages, asset or (if set) poster file, when a `_data/timelapse_frames.json`
+  entry lacks its files or an image its `frames.json` lists, when `assets/timelapses/` holds a folder
+  the data file does not name, and when a locale value has
   leading/trailing whitespace. Repo docs (`.md` without `layout:`, or `published: false`) are skipped.
 - CI (`.github/workflows/checks.yml`) runs, in order: `JEKYLL_ENV=production bundle exec jekyll build`,
   `ruby scripts/check-locales`, `ruby scripts/lint-markdown`, html-proofer and Lighthouse CI.

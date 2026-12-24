@@ -1,0 +1,18 @@
+{% comment %}
+  Resolves how one timelapse is shown. Expects `item` (a _data/timelapses.yml entry); sets
+  `tl_frames`, `tl_poster`, `tl_poster_width` and `tl_poster_height` for the including template.
+  An item whose `slug` is a key of _data/timelapse_frames.json (written by the image pipeline) gets
+  the still-image player, and its poster is the pipeline's reference image, so new images need no
+  change here or in timelapses.yml. Any other item is a HoloMap: `asset` and `poster` from
+  timelapses.yml.
+{% endcomment %}
+{%- assign tl_frames = site.data.timelapse_frames[item.slug] %}
+{%- if tl_frames %}
+  {%- assign tl_poster = tl_frames.poster %}
+  {%- assign tl_poster_width = tl_frames.width %}
+  {%- assign tl_poster_height = tl_frames.height %}
+{%- else %}
+  {%- assign tl_poster = item.poster %}
+  {%- assign tl_poster_width = item.poster_width %}
+  {%- assign tl_poster_height = item.poster_height %}
+{%- endif -%}

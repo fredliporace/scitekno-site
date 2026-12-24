@@ -9,8 +9,14 @@
 #   timelapses_<copy_id>_title / timelapses_<copy_id>_desc
 # defined in _data/locales/{en,pt-BR}.yml.
 #
-# `type: holomap` assets must live under assets/holomaps/ (kept out of sitemap.xml by
-# _config.yml; scripts/generate-timelapse-pages enforces it).
+# How an item is shown (_includes/timelapse-media.html):
+# - Still-image player: when `slug` is a key of _data/timelapse_frames.json. That file, the
+#   player and the images under assets/timelapses/<slug>/<version>/ come from the image pipeline
+#   in a content branch; the item here needs only copy_id, section, section_slug and slug, so a
+#   new version of the images changes nothing in this file.
+# - HoloMap (until every item has the player): `type: holomap`, `asset` under assets/holomaps/
+#   (kept out of sitemap.xml by _config.yml; scripts/generate-timelapse-pages enforces it) and
+#   the click-to-load `poster` with its size and `size_mb` (scripts/holomap-posters).
 
 - copy_id: brumadinho
   section: mining
@@ -49,12 +55,6 @@
   section: soccer_stadiums
   section_slug: soccer-stadiums
   slug: arena-mrv
-  type: holomap
-  asset: assets/holomaps/arena_mrv_cb4a_wpm.html
-  poster: assets/images/timelapses/arena-mrv.webp
-  poster_width: 358
-  poster_height: 358
-  size_mb: 17.5
 
 - copy_id: neoquimica_arena
   section: soccer_stadiums

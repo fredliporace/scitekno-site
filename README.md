@@ -78,10 +78,12 @@ settings that requires the `site` status check of the `checks` workflow to pass.
 own preview server on ports 4001–4019. `scripts/wt list` shows them; run `scripts/wt` without arguments for all
 commands. The workflow is described in `.clinerules` under "Parallel work in worktrees".
 
-## Adding a timelapse
+## Adding or updating a timelapse
 
-See [`.devcontainer/README.md`](.devcontainer/README.md#timelapses): data file, locale keys, generated detail pages,
-HoloMap preparation and posters.
+The images and the player come from the image pipeline in a content branch (`timelapses/<date>`). The site adds the
+item to `_data/timelapses.yml`, its title and description in both languages and the generated detail pages; an
+update of the images alone is a merge of the content branch. See
+[`.devcontainer/README.md`](.devcontainer/README.md#timelapses) for the steps.
 
 ## Brand
 

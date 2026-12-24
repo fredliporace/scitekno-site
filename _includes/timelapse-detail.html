@@ -20,11 +20,27 @@
               <p class="em-eyebrow">{{ t.timelapses_holomap_eyebrow }}</p>
               <h1 class="em-detail__title">{{ t[title_key] }}</h1>
               <p class="em-holomap__lead">{{ t[desc_key] }}</p>
-              <p class="em-holomap__lead">{{ t.timelapses_instructions }}</p>
+              {%- include timelapse-media.html %}
+              <p class="em-holomap__lead">{% if tl_frames %}{{ t.timelapses_player_instructions }}{% else %}{{ t.timelapses_instructions }}{% endif %}</p>
               <div class="em-hero__cta em-holomap__cta">
                 <a href="/{% if page.lang == 'pt-BR' %}pt-BR/{% endif %}timelapses/" class="em-btn em-btn--ghost">{{ t.nav_timelapses }}</a>
               </div>
             </div>
+            {% if tl_frames %}
+            {% comment %}
+              Still-image player (assets/js/timelapse-player.js and assets/css/timelapse-player.css, both
+              written by the image pipeline; the style sheet is linked in _includes/header.html). The page
+              opens with the poster, the reference image; the other images are downloaded only when the
+              visitor uses the player. Without JS the poster stays as a still image.
+            {% endcomment %}
+            <div class="em-holomap em-player">
+              <div class="tl-player" data-src="{{ site.baseurl }}/{{ tl_frames.src }}" data-title="{{ t[title_key] | escape }}">
+                <img src="{{ site.baseurl }}/{{ tl_poster }}" alt="{{ t[title_key] | escape }}"
+                     width="{{ tl_poster_width }}" height="{{ tl_poster_height }}" fetchpriority="high">
+              </div>
+            </div>
+            <script src="{{ site.baseurl }}/assets/js/timelapse-player.js" defer></script>
+            {% else %}
             {% comment %}
               Click-to-load: the export is several MB plus the Bokeh/Panel JS, so the page shows a poster
               (the first frame, scripts/holomap-posters) and creates the iframe only on click.
@@ -70,6 +86,7 @@
                 });
               })();
             </script>
+            {% endif %}
             {% endif %}
           </div>
         {% else %}

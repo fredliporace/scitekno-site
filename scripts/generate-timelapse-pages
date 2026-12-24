@@ -12,12 +12,16 @@
 # so adding a new item to _data/timelapses.yml (with matching locale keys and an
 # asset) is all that is needed — run this script, then build.
 #
-# Holomap items also need a poster (the click-to-load image and gallery thumbnail):
-# run `node scripts/holomap-posters` first (see its header; it needs sharp, installed
-# outside the repo). It writes assets/images/timelapses/<slug>.webp and fills in
-# `poster`, `poster_width`, `poster_height` and `size_mb` in _data/timelapses.yml.
+# An item whose slug is a key of _data/timelapse_frames.json gets the still-image player;
+# its images and poster come from the image pipeline, so nothing else is needed.
+# Holomap items (the others, until all have the player) also need a poster (the
+# click-to-load image and gallery thumbnail): run `node scripts/holomap-posters` first
+# (see its header; it needs sharp, installed outside the repo). It writes
+# assets/images/timelapses/<slug>.webp and fills in `poster`, `poster_width`,
+# `poster_height` and `size_mb` in _data/timelapses.yml.
 #
 # Usage: ruby scripts/generate-timelapse-pages
+require 'json'
 require 'yaml'
 
 ROOT = File.expand_path('..', __dir__)
@@ -48,8 +52,12 @@ end
 # HoloMap exports must live under assets/holomaps/: _config.yml marks that folder
 # `sitemap: false`, so the embeds never show up in sitemap.xml as landing pages.
 HOLOMAP_DIR = 'assets/holomaps/'
+frames_file = File.join(ROOT, '_data', 'timelapse_frames.json')
+players = File.file?(frames_file) ? JSON.parse(File.read(frames_file)).keys : []
 items.each do |item|
-  next unless item['type'] == 'holomap'
+  next if players.include?(item['slug'])
+  abort "timelapses.yml: item '#{item['copy_id']}' has no entry in _data/timelapse_frames.json " \
+        "and is not `type: holomap`" unless item['type'] == 'holomap'
 
   asset = item['asset'].to_s
   next if asset.start_with?(HOLOMAP_DIR)

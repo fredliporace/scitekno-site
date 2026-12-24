@@ -515,6 +515,9 @@ $em-ink-2: #10263B;
   align-items: center;
 }
 .em-holomap__info{ max-width: 30rem; }
+/* Detail pages: less room above than the home hero, so the whole viewer (the player caps its image at
+   70vh, then adds its date line and controls) fits below the nav on a 768px-high laptop screen. */
+.em-hero.em-detail{ padding-top: clamp(2rem, 4vw, 3rem); }
 .em-holomap__info .em-eyebrow{ margin-bottom: 1rem; }
 .em-detail__title{
   font-family: var(--em-font-display); font-weight: 700; font-size: clamp(1.9rem, 3.6vw, 2.8rem);
@@ -561,6 +564,10 @@ $em-ink-2: #10263B;
 .em-holomap__poster:disabled{ cursor: default; }
 .em-holomap__poster:disabled .em-holomap__load{ display: none; }
 .em-holomap__poster:disabled .em-holomap__img{ max-height: 100%; }
+/* Still-image player (assets/css/timelapse-player.css): until the script has built it, only the poster
+   is there. Reserve the room of the date line (0.5rem + one line) and the 44px controls below it, so
+   nothing moves when they appear. Only with JS: without it the poster stays alone. */
+.js .em-player .tl-player:not(.tl-ready){ padding-bottom: calc(0.5rem + 1.5rem + 44px); }
 @media (max-width: 899.98px){
   .em-holomap-layout{ grid-template-columns: 1fr; gap: 2rem; }
   .em-holomap__info{ max-width: none; }

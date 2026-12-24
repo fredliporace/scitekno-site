@@ -1,0 +1,188 @@
+{
+ "title": "Neo Química Arena",
+ "width": 406,
+ "height": 406,
+ "start": 4,
+ "frames": [
+  {
+   "file": "20191230T132306.webp",
+   "time": "2019-12-30T13:23:06",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200502T132729.webp",
+   "time": "2020-05-02T13:27:29",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200803T133024.webp",
+   "time": "2020-08-03T13:30:24",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200903T133114.webp",
+   "time": "2020-09-03T13:31:14",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 400
+  },
+  {
+   "file": "20210408T133627.webp",
+   "time": "2021-04-08T13:36:27",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210710T133741.webp",
+   "time": "2021-07-10T13:37:41",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20211212T133922.webp",
+   "time": "2021-12-12T13:39:22",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20220415T133953.webp",
+   "time": "2022-04-15T13:39:53",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20220616T133955.webp",
+   "time": "2022-06-16T13:39:55",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20220717T133943.webp",
+   "time": "2022-07-17T13:39:43",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20221118T133958.webp",
+   "time": "2022-11-18T13:39:58",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20230422T133806.webp",
+   "time": "2023-04-22T13:38:06",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20230523T133720.webp",
+   "time": "2023-05-23T13:37:20",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20230724T133624.webp",
+   "time": "2023-07-24T13:36:24",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20230824T133546.webp",
+   "time": "2023-08-24T13:35:46",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 300
+  },
+  {
+   "file": "20240221T133442.webp",
+   "time": "2024-02-21T13:34:42",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20240428T133044.webp",
+   "time": "2024-04-28T13:30:44",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20240529T132859.webp",
+   "time": "2024-05-29T13:28:59",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20240830T132606.webp",
+   "time": "2024-08-30T13:26:06",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20240930T132502.webp",
+   "time": "2024-09-30T13:25:02",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20241031T132353.webp",
+   "time": "2024-10-31T13:23:53",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20250101T132217.webp",
+   "time": "2025-01-01T13:22:17",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20250227T132130.webp",
+   "time": "2025-02-27T13:21:30",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20250304T131756.webp",
+   "time": "2025-03-04T13:17:56",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20250430T131832.webp",
+   "time": "2025-04-30T13:18:32",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20250505T131505.webp",
+   "time": "2025-05-05T13:15:05",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 400
+  },
+  {
+   "file": "20251208T130409.webp",
+   "time": "2025-12-08T13:04:09",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20260108T130235.webp",
+   "time": "2026-01-08T13:02:35",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20260507T125635.webp",
+   "time": "2026-05-07T12:56:35",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20261014T125928.webp",
+   "time": "2026-10-14T12:59:28",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  }
+ ]
+}

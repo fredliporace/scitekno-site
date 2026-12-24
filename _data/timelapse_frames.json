@@ -1,4 +1,16 @@
 {
+  "arena-baixada": {
+    "first": "2020-01-15",
+    "height": 431,
+    "images": 32,
+    "last": "2026-09-29",
+    "pipeline": "340a181",
+    "poster": "assets/timelapses/arena-baixada/9485c8dc/20210221T134532.webp",
+    "set": "ARENA_BAIXADA",
+    "size_mb": 1.8,
+    "src": "assets/timelapses/arena-baixada/9485c8dc/frames.json",
+    "width": 431
+  },
   "arena-mrv": {
     "first": "2020-05-12",
     "height": 353,
@@ -10,5 +22,41 @@
     "size_mb": 1.4,
     "src": "assets/timelapses/arena-mrv/5720a4d7/frames.json",
     "width": 353
+  },
+  "maracana": {
+    "first": "2020-02-19",
+    "height": 426,
+    "images": 38,
+    "last": "2026-11-03",
+    "pipeline": "41f26b7",
+    "poster": "assets/timelapses/maracana/cfef4dfb/20220304T132754.webp",
+    "set": "MARACANA_WPM_SITE",
+    "size_mb": 1.7,
+    "src": "assets/timelapses/maracana/cfef4dfb/frames.json",
+    "width": 426
+  },
+  "neoquimica-arena": {
+    "first": "2019-12-30",
+    "height": 406,
+    "images": 30,
+    "last": "2026-10-14",
+    "pipeline": "a9ac85d+",
+    "poster": "assets/timelapses/neoquimica-arena/a5e56112/20210408T133627.webp",
+    "set": "NEOQUIMICA_ARENA_WPM_SITE",
+    "size_mb": 1.0,
+    "src": "assets/timelapses/neoquimica-arena/a5e56112/frames.json",
+    "width": 406
+  },
+  "vicente-lopez-platense": {
+    "first": "2020-02-01",
+    "height": 299,
+    "images": 19,
+    "last": "2026-04-13",
+    "pipeline": "340a181",
+    "poster": "assets/timelapses/vicente-lopez-platense/9d389044/20240128T141310.webp",
+    "set": "VICENTE_LOPEZ_WPM",
+    "size_mb": 0.5,
+    "src": "assets/timelapses/vicente-lopez-platense/9d389044/frames.json",
+    "width": 299
   }
 }

@@ -9,47 +9,25 @@
 #   timelapses_<copy_id>_title / timelapses_<copy_id>_desc
 # defined in _data/locales/{en,pt-BR}.yml.
 #
-# How an item is shown (_includes/timelapse-media.html):
-# - Still-image player: when `slug` is a key of _data/timelapse_frames.json. That file, the
-#   player and the images under assets/timelapses/<slug>/<version>/ come from the image pipeline
-#   in a content branch; the item here needs only copy_id, section, section_slug and slug, so a
-#   new version of the images changes nothing in this file.
-# - HoloMap (until every item has the player): `type: holomap`, `asset` under assets/holomaps/
-#   (kept out of sitemap.xml by _config.yml; scripts/generate-timelapse-pages enforces it) and
-#   the click-to-load `poster` with its size and `size_mb` (scripts/holomap-posters).
+# Images: the item's `slug` is its key in _data/timelapse_frames.json. That file, the player and
+# the images under assets/timelapses/<slug>/<version>/ come from the image pipeline in a content
+# branch, so a new version of the images changes nothing in this file
+# (_includes/timelapse-media.html).
 
 - copy_id: brumadinho
   section: mining
   section_slug: mining
   slug: brumadinho
-  type: holomap
-  asset: assets/holomaps/brumadinho_cb4_pan10.html
-  poster: assets/images/timelapses/brumadinho.webp
-  poster_width: 296
-  poster_height: 296
-  size_mb: 9.9
 
 - copy_id: maracana
   section: soccer_stadiums
   section_slug: soccer-stadiums
   slug: maracana
-  type: holomap
-  asset: assets/holomaps/maracana_cb4a_wpm.html
-  poster: assets/images/timelapses/maracana.webp
-  poster_width: 322
-  poster_height: 328
-  size_mb: 13.3
 
 - copy_id: arena_baixada
   section: soccer_stadiums
   section_slug: soccer-stadiums
   slug: arena-baixada
-  type: holomap
-  asset: assets/holomaps/arena_baixada_cb4a_wpm.html
-  poster: assets/images/timelapses/arena-baixada.webp
-  poster_width: 434
-  poster_height: 434
-  size_mb: 22.4
 
 - copy_id: arena_mrv
   section: soccer_stadiums
@@ -60,20 +38,8 @@
   section: soccer_stadiums
   section_slug: soccer-stadiums
   slug: neoquimica-arena
-  type: holomap
-  asset: assets/holomaps/neoquimica_arena_cb4a_wpm.html
-  poster: assets/images/timelapses/neoquimica-arena.webp
-  poster_width: 406
-  poster_height: 406
-  size_mb: 15.4
 
 - copy_id: vicente_lopez_platense
   section: soccer_stadiums
   section_slug: soccer-stadiums
   slug: vicente-lopez-platense
-  type: holomap
-  asset: assets/holomaps/vicente_lopez_platense_cb4a_wpm.html
-  poster: assets/images/timelapses/vicente-lopez-platense.webp
-  poster_width: 299
-  poster_height: 299
-  size_mb: 6.6

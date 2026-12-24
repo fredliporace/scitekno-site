@@ -18,9 +18,8 @@
 #      (/x/ <-> /pt-BR/x/), unless its front matter says `noindex: true` (the 404 page).
 #   7. Every _data/timelapses.yml item has both detail pages
 #      (timelapses/<section_slug>/<slug>{,.pt-BR}.md with the generated permalink and
-#      timelapse_id). A player item (its slug is a key of _data/timelapse_frames.json)
-#      has its frames.json, poster and every image listed in frames.json; a HoloMap item
-#      has its `asset` file, and its `poster` file when one is set (the poster is optional).
+#      timelapse_id), and an entry in _data/timelapse_frames.json (its slug is the key)
+#      whose frames.json, poster and every image that frames.json lists exist.
 #   8. Every key of _data/timelapse_frames.json is the slug of a timelapses.yml item, its
 #      files are under assets/timelapses/<slug>/, and assets/timelapses/ holds no folder
 #      that the data file does not name (an old version left behind after an update).
@@ -215,7 +214,7 @@ pages.each do |path, fm|
   end
 end
 
-# _data/timelapses.yml items: detail pages, asset and (optional) poster.
+# _data/timelapses.yml items: detail pages and images.
 timelapses_file = File.join(ROOT, '_data', 'timelapses.yml')
 frames_file = File.join(ROOT, '_data', 'timelapse_frames.json')
 TIMELAPSE_ASSETS = 'assets/timelapses'
@@ -278,8 +277,7 @@ end
 if File.file?(timelapses_file)
   timelapse_items.each_with_index do |item, i|
     id = item['copy_id'] || "item ##{i + 1}"
-    player = item['slug'] && players.key?(item['slug'])
-    missing = (player ? %w[copy_id section_slug slug] : %w[copy_id section_slug slug asset]).reject { |f| item[f] }
+    missing = %w[copy_id section_slug slug].reject { |f| item[f] }
     if missing.any?
       errors << "timelapses.yml: #{id}: missing #{missing.join(', ')}"
       next
@@ -299,12 +297,10 @@ if File.file?(timelapses_file)
                   "(run ruby scripts/generate-timelapse-pages)"
       end
     end
-    next if player # its files are checked above, from _data/timelapse_frames.json
-
-    %w[asset poster].each do |field|
-      next unless item[field] # the poster is optional
-      file = File.join(ROOT, item[field].to_s.delete_prefix('/'))
-      errors << "timelapses.yml: #{id}: #{field} not found: #{item[field]}" unless File.file?(file)
+    # Its files are checked above, from _data/timelapse_frames.json.
+    unless players.key?(item['slug'])
+      errors << "timelapses.yml: #{id}: no entry for slug #{item['slug']} in #{rel(frames_file)} " \
+                "(merge the image pipeline's content branch)"
     end
   end
 end

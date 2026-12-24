@@ -37,9 +37,8 @@ kill $(cat /tmp/jekyll.pid 2>/dev/null || true)
 
 ## Timelapses
 
-The Timelapses area is data-driven so content can grow without touching templates. A timelapse is shown
-by the still-image player; the pages that have not moved to it yet still embed a HoloMap export (see
-[HoloMap pages](#holomap-pages-being-replaced)). Both kinds work side by side.
+The Timelapses area is data-driven so content can grow without touching templates. Each timelapse is
+shown by a still-image player; its images, data and the player itself come from the image pipeline.
 
 ### How it is structured
 
@@ -50,7 +49,6 @@ by the still-image player; the pages that have not moved to it yet still embed a
     (e.g. `mining` → `timelapses_section_mining_title`).
   - `section_slug`: URL path segment for the section (may contain hyphens).
   - `slug`: URL path segment for the item, and its key in `_data/timelapse_frames.json`.
-  - HoloMap items only: `type: holomap`, `asset`, `poster`, `poster_width`, `poster_height`, `size_mb`.
   The index groups items by `section` automatically.
 - Content from the image pipeline (never edited here):
   - `_data/timelapse_frames.json` — one entry per player page, keyed by `slug`: `src` (its
@@ -59,9 +57,8 @@ by the still-image player; the pages that have not moved to it yet still embed a
   - `assets/timelapses/<slug>/<version>/` — the WebP images and `frames.json` of one version.
   - `assets/js/timelapse-player.js`, `assets/css/timelapse-player.css` — the player. Changes to them
     are made in the pipeline and arrive in a content branch.
-- `_includes/timelapse-media.html` — decides how an item is shown: the player when its `slug` is a
-  key of `_data/timelapse_frames.json`, otherwise the HoloMap. It also gives the poster used by the
-  cards and the home tiles.
+- `_includes/timelapse-media.html` — looks up an item's entry in `_data/timelapse_frames.json` by its
+  `slug`, for the player and for the poster used by the cards and the home tiles.
 - `_data/locales/{en,pt-BR}.yml` — per-item copy (`timelapses_<copy_id>_title` and
   `timelapses_<copy_id>_desc`), section headings (`timelapses_section_<section>_title`) and the
   instructions shown next to the player (`timelapses_player_instructions`). Keep both languages in sync.
@@ -69,7 +66,7 @@ by the still-image player; the pages that have not moved to it yet still embed a
   detail pages). Uses the `check-locales` data-driven idiom, so do not rename the
   `copy_id`/`_title`/`_desc` keys without updating the script.
 - `_includes/timelapse-detail.html` — shared include for a single timelapse detail page
-  (hero, player or HoloMap, localized copy, back link).
+  (hero, player, localized copy, back link).
 - Detail pages: `timelapses/<section_slug>/<slug>.md` (en) and the `.pt-BR.md` twin, each
   with `timelapse_id: <copy_id>` and a permalink matching
   `/timelapses/<section_slug>/<slug>/` (and `/pt-BR/...`).
@@ -112,39 +109,3 @@ If an old version's folder is still there after the merge, delete it:
 `ruby scripts/check-locales` fails on any folder under `assets/timelapses/` that the data file does
 not name. When the images change what the page shows (a new camera, for instance), update the
 title and description in both locale files and run `ruby scripts/generate-timelapse-pages`.
-
-A page that moves from a HoloMap to the player: remove `type`, `asset`, `poster`, `poster_width`,
-`poster_height` and `size_mb` from its item in `_data/timelapses.yml`.
-
-### HoloMap pages (being replaced)
-
-The pages without an entry in `_data/timelapse_frames.json` still embed a Panel/HoloMap HTML export
-via an `<iframe>` (the item's `asset` path, under `assets/holomaps/`). No new HoloMap is added; the
-rest of this section only matters until every page has the player, when `assets/holomaps/`,
-`scripts/prepare-holomap`, `scripts/holomap-posters`, the sitemap rule for that folder in
-`_config.yml` and the html-proofer `--ignore-files` exception are removed.
-
-The raw export ships with a light UI that clashes with the dark site theme, so it is
-post-processed before publishing:
-
-- Dark background + text color on `<html>`/`<body>` (`#0A1120` / `#EAF0FB`).
-- Dark Bokeh toolbar background (`#0A1120`).
-- A shadow-DOM style fix (`data-scitekno-fix`) that recolors the Bokeh slider, polled until
-  the widgets mount.
-
-The `prepare-holomap` script applies these (idempotent — safe to re-run):
-
-```bash
-ruby scripts/prepare-holomap <exported.html> assets/holomaps/<copy_id>_cb4_pan10.html
-```
-
-With a poster, the page shows the first frame and a "Load interactive timelapse · N MB" button,
-loads the export only on click, and the gallery tile gets a thumbnail. To refresh posters:
-
-```bash
-npm install --prefix /tmp/holomap-tools sharp    # once, outside the repo
-NODE_PATH=/tmp/holomap-tools/node_modules node scripts/holomap-posters [copy_id ...]
-```
-
-It writes `assets/images/timelapses/<slug>.webp` and fills in `poster`, `poster_width`,
-`poster_height` and `size_mb` for the item in `_data/timelapses.yml`.

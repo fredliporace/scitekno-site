@@ -1,7 +1,7 @@
 # Timelapses shown on the home page, by `copy_id` from _data/timelapses.yml. Each one links to
 # its detail page; titles and descriptions come from the locale catalogs
 # (timelapses_<copy_id>_title / _desc), posters from timelapse_frames.json
-# (player) or timelapses.yml (HoloMap), see _includes/timelapse-media.html.
+# (_includes/timelapse-media.html).
 
 # Hero: a 2x2 grid of posters. `hero_highlight` is outlined in amber, like the logo's amber tile.
 hero_tiles:

@@ -1,5 +1,18 @@
 # Devcontainer
 
+## State kept across rebuilds
+
+`devcontainer.json` mounts Docker volumes for the state that must survive a rebuild, and `post-create.sh` gives
+them to `vscode` (volumes are created root-owned):
+
+- `~/.ssh` (`ssh-keys`): git over SSH.
+- `~/.config/gh` (`gh-config`): the GitHub CLI login. Run `gh auth login` once; later rebuilds keep it.
+- `~/.claude` (per container): Claude Code settings and history.
+- Cline and Kilo state (`cline-*`, `kilo-*`).
+
+Everything else in `~` is lost on a rebuild. The `claude-code` feature installs Claude Code with npm as root,
+so `post-create.sh` also gives that package to `vscode`, which lets `claude update` run without `sudo`.
+
 ## Manual jekyll start
 
 ```bash

@@ -35,9 +35,10 @@
                 {%- assign item = site.data.timelapses | where: "copy_id", tile_id | first %}
                 {%- assign ck = 'timelapses_' | append: item.copy_id %}
                 {%- assign title_key = ck | append: '_title' %}
+                {%- include timelapse-media.html %}
                 <a class="em-tiles__tile{% if tile_id == site.data.home.hero_highlight %} em-tiles__tile--amber{% endif %}"
                    href="/{% if page.lang == 'pt-BR' %}pt-BR/{% endif %}timelapses/{{ item.section_slug }}/{{ item.slug }}/">
-                  <img src="{{ site.baseurl }}/{{ item.poster }}" alt="" width="{{ item.poster_width }}" height="{{ item.poster_height }}" decoding="async">
+                  <img src="{{ site.baseurl }}/{{ tl_poster }}" alt="" width="{{ tl_poster_width }}" height="{{ tl_poster_height }}" decoding="async">
                   <span class="em-tiles__cap">{{ t[title_key] }}</span>
                 </a>
                 {%- endfor %}

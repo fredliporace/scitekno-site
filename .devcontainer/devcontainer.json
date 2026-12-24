@@ -5,7 +5,9 @@
   "features": {
     "ghcr.io/anthropics/devcontainer-features/claude-code:1": {},
     // Node >= 22 for markdownlint-cli2 (scripts/lint-markdown)
-    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    // gh CLI for pull requests and the GitHub API; its login persists in the gh-config volume
+    "ghcr.io/devcontainers/features/github-cli:1": {}
   },
   "customizations": {
     "vscode": {
@@ -61,6 +63,12 @@
 		{
 			"source": "kilo-config",
 			"target": "/home/vscode/.config/kilo",
+			"type": "volume"
+		},
+		// Shared: GitHub CLI login (gh auth login), kept across rebuilds
+		{
+			"source": "gh-config",
+			"target": "/home/vscode/.config/gh",
 			"type": "volume"
 		},
 		// Claude

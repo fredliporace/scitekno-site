@@ -7,10 +7,11 @@
 {%- assign ck = 'timelapses_' | append: item.copy_id %}
 {%- assign title_key = ck | append: '_title' %}
 {%- assign desc_key = ck | append: '_desc' %}
+{%- include timelapse-media.html %}
 <article class="em-shot">
   <div class="em-shot__media">
-    {%- if item.poster %}
-    <img class="em-shot__img" src="{{ site.baseurl }}/{{ item.poster }}" alt="" width="{{ item.poster_width }}" height="{{ item.poster_height }}" loading="lazy" decoding="async">
+    {%- if tl_poster %}
+    <img class="em-shot__img" src="{{ site.baseurl }}/{{ tl_poster }}" alt="" width="{{ tl_poster_width }}" height="{{ tl_poster_height }}" loading="lazy" decoding="async">
     {%- endif %}
     <span class="em-shot__play" aria-hidden="true"></span>
   </div>

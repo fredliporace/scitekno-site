@@ -6,7 +6,8 @@
         "http://localhost/",
         "http://localhost/pt-BR/",
         "http://localhost/timelapses/",
-        "http://localhost/timelapses/mining/brumadinho/"
+        "http://localhost/timelapses/mining/brumadinho/",
+        "http://localhost/timelapses/soccer-stadiums/arena-mrv/"
       ],
       "numberOfRuns": 3,
       "settings": {

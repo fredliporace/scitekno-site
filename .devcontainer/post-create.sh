@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
 # postCreateCommand (devcontainer.json): fixes ownership of the mounted volumes and links the
-# Claude Code, Cline and Kilo state into them.
+# Claude Code, GitHub CLI, Cline and Kilo state into them.
 set -euo pipefail
 
 echo "=== Claude code persistence setup starting ==="
 sudo chown -R vscode:vscode ~/.claude
+# The claude-code feature installs the npm package as root at build time; hand it to vscode so
+# `claude update` and auto-updates can replace it without sudo.
+sudo chown -R vscode:nvm "$(npm root -g)/@anthropic-ai" || true
 echo "=== Claude code persistence setup completed ==="
+
+# GitHub CLI: the login (hosts.yml) lives in the gh-config volume, mounted root-owned
+echo "=== GitHub CLI persistence setup ==="
+sudo chown -R vscode:vscode /home/vscode/.config/gh || true
 
 echo "=== Cline persistence setup starting ==="
 

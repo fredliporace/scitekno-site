@@ -1,0 +1,200 @@
+{
+ "title": "Arena da Baixada",
+ "width": 431,
+ "height": 431,
+ "start": 5,
+ "frames": [
+  {
+   "file": "20200115T133330.webp",
+   "time": "2020-01-15T13:33:30",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200215T133446.webp",
+   "time": "2020-02-15T13:34:46",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200417T133648.webp",
+   "time": "2020-04-17T13:36:48",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200618T133848.webp",
+   "time": "2020-06-18T13:38:48",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200919T134136.webp",
+   "time": "2020-09-19T13:41:36",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210221T134532.webp",
+   "time": "2021-02-21T13:45:32",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210324T134552.webp",
+   "time": "2021-03-24T13:45:52",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210525T134707.webp",
+   "time": "2021-05-25T13:47:07",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210625T134715.webp",
+   "time": "2021-06-25T13:47:15",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210726T134745.webp",
+   "time": "2021-07-26T13:47:45",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210926T134851.webp",
+   "time": "2021-09-26T13:48:51",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20211228T134914.webp",
+   "time": "2021-12-28T13:49:14",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20220228T135028.webp",
+   "time": "2022-02-28T13:50:28",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20220702T134942.webp",
+   "time": "2022-07-02T13:49:42",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20221103T134930.webp",
+   "time": "2022-11-03T13:49:30",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 300
+  },
+  {
+   "file": "20230503T135017.webp",
+   "time": "2023-05-03T13:50:17",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20230608T134704.webp",
+   "time": "2023-06-08T13:47:04",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20231105T134722.webp",
+   "time": "2023-11-05T13:47:22",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20240111T134243.webp",
+   "time": "2024-01-11T13:42:43",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20240211T134207.webp",
+   "time": "2024-02-11T13:42:07",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 300
+  },
+  {
+   "file": "20240815T133647.webp",
+   "time": "2024-08-15T13:36:47",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20241016T133407.webp",
+   "time": "2024-10-16T13:34:07",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 400
+  },
+  {
+   "file": "20250516T132737.webp",
+   "time": "2025-05-16T13:27:37",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20250717T132433.webp",
+   "time": "2025-07-17T13:24:33",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20250722T132114.webp",
+   "time": "2025-07-22T13:21:14",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20250822T132015.webp",
+   "time": "2025-08-22T13:20:15",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20251224T131322.webp",
+   "time": "2025-12-24T13:13:22",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20260327T130625.webp",
+   "time": "2026-03-27T13:06:25",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20260422T130729.webp",
+   "time": "2026-04-22T13:07:29",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20260628T130212.webp",
+   "time": "2026-06-28T13:02:12",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20260829T130704.webp",
+   "time": "2026-08-29T13:07:04",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20260929T130816.webp",
+   "time": "2026-09-29T13:08:16",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  }
+ ]
+}

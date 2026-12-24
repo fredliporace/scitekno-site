@@ -121,15 +121,31 @@
   here.
 - Respect `prefers-reduced-motion` for animations.
 - Asset budget: no newly committed file over 5 MB, and every page under 1.5 MB transferred before
-  user interaction (Lighthouse `total-byte-weight`, a warning in CI). The existing HoloMap exports
-  (6.6–22.4 MB) are grandfathered until they are replaced by a frames-plus-viewer format. A new
-  HoloMap should get a poster (`scripts/holomap-posters`), so its detail page loads only the image
-  until the visitor asks for the interactive view.
+  user interaction (Lighthouse `total-byte-weight`, a warning in CI). The timelapse player opens with
+  its poster and downloads the other images only when the visitor uses it.
+
 - When adding centered content blocks (animations, widgets, hero elements), always use explicit
   centering: `margin: X auto Y` for block elements, or Bootstrap utilities like
   `justify-content-center` / `text-center`. Do not rely on parent container alignment alone
   for signature/centered elements. Verify centering visually when adding new block-level elements
   with constrained widths.
+
+## Timelapses (still-image player)
+
+- The images (`assets/timelapses/<slug>/<version>/`), `_data/timelapse_frames.json` and the player
+  (`assets/js/timelapse-player.js`, `assets/css/timelapse-player.css`) come from the image pipeline in
+  a content branch (`timelapses/<date>`). Never edit them here: report what the pages need, and the
+  change is made at the source.
+- Each `_data/timelapses.yml` item's `slug` is its key in `_data/timelapse_frames.json`
+  (`_includes/timelapse-media.html`); `ruby scripts/check-locales` fails on an item without one.
+- New timelapse: merge the content branch, then add the item to `_data/timelapses.yml` (`copy_id`,
+  `section`, `section_slug`, `slug`), its title and description in both locale files (and the section
+  title if new), and run `ruby scripts/generate-timelapse-pages`.
+- Updated images: merging the content branch is the whole update (new version folder, the old one
+  removed, new data entry). No template or `_data/timelapses.yml` change; delete an old version folder
+  if one is left (`ruby scripts/check-locales` fails on it). If the images change what the page shows,
+  update its title and description and regenerate the pages.
+- Steps and details: `.devcontainer/README.md`, "Timelapses".
 
 ## Quality / checks
 
@@ -150,14 +166,16 @@
     and anything git-ignored). Add private or generated markdown there, not per-file disables.
 - `ruby scripts/check-locales` also fails when a page has no language twin under the mirrored
   permalink (except pages with `noindex: true`, like the 404 page), when a `_data/timelapses.yml`
-  item lacks its detail pages, asset or (if set) poster file, and when a locale value has
+  item lacks its detail pages or its `_data/timelapse_frames.json` entry, when an entry lacks its
+  files or an image its `frames.json` lists, when `assets/timelapses/` holds a folder
+  the data file does not name, and when a locale value has
   leading/trailing whitespace. Repo docs (`.md` without `layout:`, or `published: false`) are skipped.
 - CI (`.github/workflows/checks.yml`) runs, in order: `JEKYLL_ENV=production bundle exec jekyll build`,
   `ruby scripts/check-locales`, `ruby scripts/lint-markdown`, html-proofer and Lighthouse CI.
   Run the last two locally after a production build:
   - html-proofer (not in the Gemfile; install it with
     `gem install html-proofer -v '~> 5.0' --no-document`, no `sudo`):
-    `htmlproofer _site --disable-external --checks Links,Images,Scripts,OpenGraph,Favicon --ignore-files '/assets\/holomaps\//' --swap-urls '^https\://scitekno\.com\.br/:/'`
+    `htmlproofer _site --disable-external --checks Links,Images,Scripts,OpenGraph,Favicon --swap-urls '^https\://scitekno\.com\.br/:/'`
   - Lighthouse CI: `npx --yes @lhci/cli@0.16.1 autorun` (config in `lighthouserc.json`, tests the
     static `_site`). It needs Chrome/Chromium, which the devcontainer lacks: set `CHROME_PATH`,
     or rely on the CI run. Accessibility and SEO below 0.95 fail it; performance below 0.95 (median

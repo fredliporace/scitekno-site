@@ -1,0 +1,236 @@
+{
+ "title": "Arena MRV",
+ "width": 353,
+ "height": 353,
+ "start": 11,
+ "frames": [
+  {
+   "file": "20200512T132027.webp",
+   "time": "2020-05-12T13:20:27",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200612T132123.webp",
+   "time": "2020-06-12T13:21:23",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200713T132226.webp",
+   "time": "2020-07-13T13:22:26",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200813T132319.webp",
+   "time": "2020-08-13T13:23:19",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20200913T132413.webp",
+   "time": "2020-09-13T13:24:13",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20201215T132631.webp",
+   "time": "2020-12-15T13:26:31",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210318T132835.webp",
+   "time": "2021-03-18T13:28:35",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210418T132921.webp",
+   "time": "2021-04-18T13:29:21",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210619T133001.webp",
+   "time": "2021-06-19T13:30:01",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210720T133029.webp",
+   "time": "2021-07-20T13:30:29",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210820T133104.webp",
+   "time": "2021-08-20T13:31:04",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20210920T133136.webp",
+   "time": "2021-09-20T13:31:36",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20220122T133221.webp",
+   "time": "2022-01-22T13:32:21",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20220325T133310.webp",
+   "time": "2022-03-25T13:33:10",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20220526T133241.webp",
+   "time": "2022-05-26T13:32:41",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20220626T133234.webp",
+   "time": "2022-06-26T13:32:34",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 500
+  },
+  {
+   "file": "20230502T133002.webp",
+   "time": "2023-05-02T13:30:02",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20230602T133000.webp",
+   "time": "2023-06-02T13:30:00",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20230803T132850.webp",
+   "time": "2023-08-03T13:28:50",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20230903T132823.webp",
+   "time": "2023-09-03T13:28:23",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20231004T132743.webp",
+   "time": "2023-10-04T13:27:43",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20231205T132618.webp",
+   "time": "2023-12-05T13:26:18",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 300
+  },
+  {
+   "file": "20240608T132144.webp",
+   "time": "2024-06-08T13:21:44",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20240709T132109.webp",
+   "time": "2024-07-09T13:21:09",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20240809T131943.webp",
+   "time": "2024-08-09T13:19:43",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20240909T131855.webp",
+   "time": "2024-09-09T13:18:55",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20250206T131448.webp",
+   "time": "2025-02-06T13:14:48",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20250211T131121.webp",
+   "time": "2025-02-11T13:11:21",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20250314T131030.webp",
+   "time": "2025-03-14T13:10:30",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20250615T130537.webp",
+   "time": "2025-06-15T13:05:37",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20250716T130415.webp",
+   "time": "2025-07-16T13:04:15",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20250816T130312.webp",
+   "time": "2025-08-16T13:03:12",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20251017T125946.webp",
+   "time": "2025-10-17T12:59:46",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20260213T125413.webp",
+   "time": "2026-02-13T12:54:13",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20260316T125256.webp",
+   "time": "2026-03-16T12:52:56",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20260416T125036.webp",
+   "time": "2026-04-16T12:50:36",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20260622T124413.webp",
+   "time": "2026-06-22T12:44:13",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  },
+  {
+   "file": "20260723T124736.webp",
+   "time": "2026-07-23T12:47:36",
+   "camera": "CBERS-4A WPM",
+   "hold_ms": 0
+  }
+ ]
+}

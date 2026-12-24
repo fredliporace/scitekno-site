@@ -74,9 +74,10 @@ settings that requires the `site` status check of the `checks` workflow to pass.
 
 ## Parallel work in worktrees
 
-`scripts/wt` builds independent changes side by side, each in its own git worktree on a `wt/<slug>` branch, with its
-own preview server on ports 4001–4019. `scripts/wt list` shows them; run `scripts/wt` without arguments for all
-commands. The workflow is described in `.clinerules` under "Parallel work in worktrees".
+`scripts/wt` builds independent changes side by side, each in its own git worktree on a `wt/<slug>` branch from
+`main`, with its own preview server on ports 4001–4019. `scripts/wt list` shows them, and `scripts/wt pr` pushes a
+branch and opens its pull request into `main`; run `scripts/wt` without arguments for all commands. The workflow is
+described in `.clinerules` under "Parallel work in worktrees".
 
 ## Adding or updating a timelapse
 

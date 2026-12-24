@@ -2,8 +2,8 @@
 # Work on several changes in parallel, each in its own git worktree with its own preview URL.
 #
 # Usage: scripts/wt <command> [slug]
-#   new <slug> [base]     create branch wt/<slug> from base (default: review/site) in
-#                         $WT_ROOT/<slug> and start its preview server
+#   new <slug> [base]     create branch wt/<slug> from base (default: main) as it is on GitHub,
+#                         in $WT_ROOT/<slug>, and start its preview server
 #   list                  worktrees with branch, URL, server state, commits ahead, uncommitted files
 #   serve [slug]          start the preview server from a clean build (no-op if running)
 #   restart [slug]        stop, then serve (clean build): use after plugin/routing/i18n changes
@@ -11,11 +11,15 @@
 #   open [slug]           open the preview in your browser through VS Code, which also forwards
 #                         the port to your machine (all running previews when no slug is given)
 #   log [slug]            follow the preview server's log
-#   sync [slug]           merge the base branch into wt/<slug>, to pick up work merged since
-#   merge <slug>          from the main checkout: merge wt/<slug> into its base (--no-ff), then
-#                         run check-locales and a production build
-#   rm <slug> [--force]   stop the server, remove the worktree and delete the branch
-#                         (refuses unmerged or uncommitted work unless --force)
+#   sync [slug]           merge the base branch, as it is on GitHub, into wt/<slug>, to pick up
+#                         work merged since (and to fix a pull request that shows conflicts)
+#   pr [slug] [options]   run check-locales, lint-markdown and a production build in the worktree,
+#                         push wt/<slug> (Cloudflare then builds its preview) and open a pull
+#                         request into its base; options go to 'gh pr create' (default: --fill)
+#   rm <slug> [--force]   once the pull request is merged: stop the server, remove the worktree,
+#                         delete the branch here and on GitHub, and fast-forward the main
+#                         checkout if it is on the base (refuses unmerged or uncommitted work
+#                         unless --force, which keeps the branch on GitHub)
 #
 # The slug may be left out when the command runs inside a worktree.
 #
@@ -24,13 +28,15 @@
 # http://localhost:<port>/ with a port from 4001-4019 and LiveReload on port + 31729
 # (35730-35748). The ports and the base branch are kept in the worktree's own git dir.
 # ~ is not a mounted volume: commit work on the branch before rebuilding the container.
+# Branches are merged into main on GitHub, never here: main deploys to production, and the
+# pull request runs CI first.
 set -euo pipefail
 
 common=$(git rev-parse --path-format=absolute --git-common-dir)
 main=$(dirname "$common")
 repo=$(basename "$main")
 WT_ROOT=${WT_ROOT:-$HOME/worktrees/$repo}
-DEFAULT_BASE=${WT_BASE:-review/site}
+DEFAULT_BASE=${WT_BASE:-main}
 PORT_MIN=4001
 PORT_MAX=4019
 LR_OFFSET=31729
@@ -57,6 +63,15 @@ require_wt() {
 }
 base_of() { cat "$(gitdir_of "$1")/wt-base" 2>/dev/null || echo "$DEFAULT_BASE"; }
 port_of() { cat "$(gitdir_of "$1")/wt-port"; }
+# The base as it is on GitHub when origin has it, else the local branch.
+base_ref() {
+  if git -C "$main" rev-parse --verify -q "refs/remotes/origin/$1" >/dev/null; then
+    echo "origin/$1"
+  else
+    echo "$1"
+  fi
+}
+fetch() { git -C "$main" fetch -q --prune origin || echo "wt: could not fetch from origin, using what is here" >&2; }
 
 listening() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 
@@ -124,13 +139,14 @@ cmd_stop() {
 cmd_new() {
   local slug base path gd port dirty
   [ -n "${1:-}" ] || die "usage: scripts/wt new <slug> [base]"
-  slug=$(slug_of "$1"); base=${2:-$DEFAULT_BASE}; path=$(path_of "$slug")
+  slug=$(slug_of "$1"); base=${2:-$DEFAULT_BASE}; base=${base#origin/}; path=$(path_of "$slug")
   [ -e "$path" ] && die "$path already exists"
   git -C "$main" rev-parse --verify -q "refs/heads/wt/$slug" >/dev/null && die "branch wt/$slug already exists"
-  git -C "$main" rev-parse --verify -q "$base^{commit}" >/dev/null || die "unknown base: $base"
+  fetch
+  git -C "$main" rev-parse --verify -q "$(base_ref "$base")^{commit}" >/dev/null || die "unknown base: $base"
   port=$(alloc_port)
   mkdir -p "$WT_ROOT"
-  git -C "$main" worktree add -q -b "wt/$slug" "$path" "$base"
+  git -C "$main" worktree add -q --no-track -b "wt/$slug" "$path" "$(base_ref "$base")"
   gd=$(gitdir_of "$slug")
   echo "$port" >"$gd/wt-port"
   echo "$base" >"$gd/wt-base"
@@ -152,7 +168,7 @@ cmd_list() {
     branch=$(git -C "$d" symbolic-ref -q --short HEAD || echo detached)
     base=$(base_of "$slug"); port=$(port_of "$slug" 2>/dev/null || echo '?')
     if pid=$(server_pid "$slug"); then state=up; else state=down; fi
-    ahead=$(git -C "$d" rev-list --count "$base..HEAD" 2>/dev/null || echo '?')
+    ahead=$(git -C "$d" rev-list --count "$(base_ref "$base")..HEAD" 2>/dev/null || echo '?')
     dirty=$(git -C "$d" status --porcelain | wc -l)
     printf '%-22s %-26s %-24s %-8s %5s %5s\n' "$slug" "$branch" "http://localhost:$port/" "$state" "$ahead" "$dirty"
   done
@@ -188,48 +204,68 @@ cmd_sync() {
   slug=$(slug_of "${1:-}"); require_wt "$slug"; path=$(path_of "$slug"); base=$(base_of "$slug")
   [ -z "$(git -C "$path" status --porcelain --untracked-files=no)" ] ||
     die "$slug has uncommitted changes: commit them first"
-  git -C "$path" merge --no-edit "$base"
+  fetch
+  git -C "$path" merge --no-edit "$(base_ref "$base")"
   echo "$slug: up to date with $base (run 'scripts/wt restart $slug' if it changed _config.yml or plugins)"
 }
 
-cmd_merge() {
-  local slug path base branch cur out
-  [ -n "${1:-}" ] || die "usage: scripts/wt merge <slug>"
-  slug=$(slug_of "$1"); require_wt "$slug"; path=$(path_of "$slug"); base=$(base_of "$slug"); branch="wt/$slug"
+cmd_pr() {
+  local slug path base ref branch out log url
+  if [ -n "${1:-}" ] && [[ $1 != -* ]]; then slug=$(slug_of "$1"); shift; else slug=$(slug_of ""); fi
+  require_wt "$slug"; path=$(path_of "$slug"); base=$(base_of "$slug"); branch="wt/$slug"
   [ -z "$(git -C "$path" status --porcelain --untracked-files=no)" ] ||
     die "$slug has uncommitted changes: commit them on $branch first"
-  cur=$(git -C "$main" symbolic-ref -q --short HEAD || true)
-  [ "$cur" = "$base" ] || die "the main checkout is on '$cur', not '$base': switch it to $base first"
-  [ "$(git -C "$main" rev-list --count "$base..$branch")" -gt 0 ] || die "$branch has nothing to merge"
-  git -C "$main" merge --no-ff --no-edit "$branch"
-  echo "Checking the merged $base..."
-  (cd "$main" && ruby scripts/check-locales) || echo "wt: check-locales FAILED after merging $branch" >&2
+  fetch; ref=$(base_ref "$base")
+  [ "$(git -C "$path" rev-list --count "$ref..HEAD")" -gt 0 ] || die "$branch has nothing that $base lacks"
+  git -C "$path" merge-tree --write-tree HEAD "$ref" >/dev/null 2>&1 ||
+    die "$branch conflicts with $base: run 'scripts/wt sync $slug', resolve, commit, then try again"
+  echo "Checking $branch..."
+  (cd "$path" && ruby scripts/check-locales) || die "check-locales failed"
+  (cd "$path" && ruby scripts/lint-markdown) || die "lint-markdown failed"
   out=$(mktemp -d)
-  if (cd "$main" && JEKYLL_ENV=production bundle exec jekyll build -q -d "$out") 2>&1 |
-      grep -iE 'warn|error'; then
-    echo "wt: the production build printed warnings or errors (above)" >&2
-  else
-    echo "Production build clean."
+  if ! log=$(cd "$path" && JEKYLL_ENV=production bundle exec jekyll build -q -d "$out" 2>&1); then
+    rm -rf "$out"; echo "$log" >&2; die "the production build failed"
   fi
   rm -rf "$out"
-  echo "Merged $branch into $base. The port-4000 server shows it now."
-  echo "Next: mark the item in REVIEW.md, 'scripts/wt rm $slug', and 'scripts/wt sync' the other worktrees."
+  if grep -iE 'warn|error' <<<"$log" | grep -v 'faraday-retry'; then
+    die "the production build printed warnings or errors (above)"
+  fi
+  git -C "$path" push -q -u origin "$branch"
+  if url=$(cd "$path" && gh pr view "$branch" --json url,state -q 'select(.state == "OPEN") | .url' 2>/dev/null) &&
+      [ -n "$url" ]; then
+    echo "$branch pushed; its pull request is already open: $url"
+  else
+    [ $# -gt 0 ] || set -- --fill
+    (cd "$path" && gh pr create --base "$base" --head "$branch" "$@")
+  fi
+  echo "Next: check the Cloudflare preview, merge the pull request on GitHub, then 'scripts/wt rm $slug'."
 }
 
 cmd_rm() {
-  local slug path force=
+  local slug path base ref cur force=
   [ -n "${1:-}" ] || die "usage: scripts/wt rm <slug> [--force]"
   slug=$(slug_of "$1"); [ "${2:-}" = --force ] && force=1
-  require_wt "$slug"; path=$(path_of "$slug")
-  cmd_stop "$slug" >/dev/null
+  require_wt "$slug"; path=$(path_of "$slug"); base=$(base_of "$slug")
+  fetch; ref=$(base_ref "$base")
   if [ -z "$force" ]; then
-    git -C "$main" merge-base --is-ancestor "wt/$slug" "$(base_of "$slug")" ||
-      die "wt/$slug is not merged into $(base_of "$slug"): merge it, or use --force to discard it"
-    git -C "$main" worktree remove "$path"
-    git -C "$main" branch -q -d "wt/$slug"
-  else
-    git -C "$main" worktree remove --force "$path"
-    git -C "$main" branch -q -D "wt/$slug"
+    git -C "$main" merge-base --is-ancestor "wt/$slug" "$ref" ||
+      die "wt/$slug is not merged into $ref: merge its pull request, or use --force to discard it"
+  fi
+  cmd_stop "$slug" >/dev/null
+  git -C "$main" worktree remove ${force:+--force} "$path"
+  git -C "$main" branch -q -D "wt/$slug"
+  if git -C "$main" ls-remote --exit-code -q --heads origin "wt/$slug" >/dev/null 2>&1; then
+    if [ -z "$force" ]; then
+      git -C "$main" push -q origin --delete "wt/$slug" && echo "$slug: deleted wt/$slug on GitHub"
+    else
+      echo "$slug: wt/$slug is still on GitHub (git push origin --delete wt/$slug)"
+    fi
+  fi
+  cur=$(git -C "$main" symbolic-ref -q --short HEAD || true)
+  if [ "$cur" = "$base" ] && [ "$ref" != "$base" ]; then
+    git -C "$main" merge -q --ff-only "$ref" 2>/dev/null &&
+      echo "Main checkout updated to $ref: the port-4000 server shows it." ||
+      echo "wt: could not fast-forward the main checkout to $ref" >&2
   fi
   echo "$slug: removed (worktree and branch wt/$slug)"
 }
@@ -243,7 +279,7 @@ case ${1:-} in
   open) shift; cmd_open "$@" ;;
   log) shift; cmd_log "$@" ;;
   sync) shift; cmd_sync "$@" ;;
-  merge) shift; cmd_merge "$@" ;;
+  pr) shift; cmd_pr "$@" ;;
   rm) shift; cmd_rm "$@" ;;
   -h | --help | help | '') usage ;;
   *) usage >&2; exit 1 ;;

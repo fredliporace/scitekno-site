@@ -52,9 +52,9 @@
 
 ## Parallel work in worktrees (`scripts/wt`)
 
-- Independent changes (e.g. `REVIEW.md` items in the same wave) can be built in parallel, each
-  in its own git worktree on branch `wt/<slug>`, created from `review/site`:
-  `scripts/wt new <slug>`. Worktrees live in `~/worktrees/scitekno-site/<slug>`, outside the
+- Each change (e.g. a `REVIEW.md` item) is built in its own git worktree on branch `wt/<slug>`,
+  created from `main` as it is on GitHub: `scripts/wt new <slug>`. Independent changes can run
+  in parallel. Worktrees live in `~/worktrees/scitekno-site/<slug>`, outside the
   main checkout (`/workspaces/scitekno-site`). `~` is not a mounted volume, so commit before a
   container rebuild.
 - Each worktree has its own preview server on its own port (4001–4019, LiveReload on
@@ -64,12 +64,18 @@
   `scripts/wt restart` is the clean restart required after plugin/routing/i18n changes.
 - `REVIEW.md` exists only in the main checkout. From a worktree, read it at
   `/workspaces/scitekno-site/REVIEW.md`; never copy it into the worktree or edit it there.
-  Status updates are made in the main checkout once the branch is merged.
+  Status updates are made in the main checkout once the pull request is merged (it is then live).
 - Commit on `wt/<slug>` only. Run the quality checks below inside the worktree before handing
   it over for review.
-- Merging happens from the main checkout, after the preview has been checked:
-  `scripts/wt merge <slug>` (`--no-ff` into the base, then `check-locales` and a production
-  build), then `scripts/wt rm <slug>`, then `scripts/wt sync <other>` for each remaining worktree.
+- `scripts/wt pr <slug>` runs `check-locales`, `lint-markdown` and a production build, pushes the
+  branch (Cloudflare builds its preview) and opens a pull request into `main`. Push only with the
+  owner's approval. The owner checks the preview and merges the pull request on GitHub with a merge
+  commit; never merge into `main` locally. Then `scripts/wt rm <slug>` removes the worktree and
+  the branch (here and on GitHub) and updates the main checkout, and `scripts/wt sync <other>`
+  brings the change into each remaining worktree.
+- Every merge into `main` deploys, and each branch is checked on its own. When a pull request
+  shows conflicts because another one was merged first, run `scripts/wt sync <slug>`, resolve,
+  commit and push. Work that needs an unmerged change waits for it, or goes on the same branch.
 - Parallel branches share the locale catalogs: add new keys next to the related existing keys,
   never at the end of the file, so merges don't conflict.
 

@@ -23,6 +23,18 @@
     "src": "assets/timelapses/arena-mrv/5720a4d7/frames.json",
     "width": 353
   },
+  "brumadinho": {
+    "first": "2016-02-08",
+    "height": 575,
+    "images": 36,
+    "last": "2026-09-20",
+    "pipeline": "8ee4780",
+    "poster": "assets/timelapses/brumadinho/7a67ebf3/20190522T124956.webp",
+    "set": "BRUMADINHO_PAN5_PAN10_SITE",
+    "size_mb": 4.6,
+    "src": "assets/timelapses/brumadinho/7a67ebf3/frames.json",
+    "width": 575
+  },
   "maracana": {
     "first": "2020-02-19",
     "height": 426,

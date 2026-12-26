@@ -23,6 +23,8 @@ skip_to_content: "Skip to content"
 
 footer_tagline: "Satellite image processing pipelines and cloud infrastructure for Earth observation ground segments."
 footer_explore: "Explore"
+footer_linkedin: "LinkedIn"
+footer_x: "X (@sciteknobr)"
 
 # 404 page (shown in both languages on the same page)
 notfound_title: "Page not found"

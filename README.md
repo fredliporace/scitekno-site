@@ -80,7 +80,9 @@ Reports are written to `.lighthouseci/` (git-ignored); in CI they are attached t
 (`lighthouse-reports-N`). To test another page, add its URL to `lighthouserc.json` and one more number to
 `matrix.page` in `checks.yml`; the jobs fail if the two don't match.
 
-`.github/workflows/links-weekly.yml` checks the external links every Monday. It never runs on pull requests.
+`.github/workflows/links-weekly.yml` checks the external links every Monday. It never runs on pull requests. It skips
+the footer's LinkedIn and X links, because both sites refuse automated requests: check those two by hand if an address
+changes.
 
 The checks block merges: the "Protect main" ruleset in the GitHub settings requires the `site` status check to pass on
 a branch that is up to date with `main`.

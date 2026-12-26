@@ -386,6 +386,7 @@ $em-ink-2: #10263B;
 .em-root .em-footer__links a{ color: var(--em-text); text-decoration: none; }
 .em-root .em-footer__links a:hover{ color: var(--em-link); text-decoration: underline; }
 .em-footer__item{ margin: 0 0 1rem; }
+.em-footer__social{ margin-bottom: 1.25rem; }
 .em-footer__bottom{ border-top: 1px solid var(--em-line); padding-top: 1.4rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; font-family: var(--em-font-mono); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; }
 
 /* ---------- Segmented language switcher ---------- */

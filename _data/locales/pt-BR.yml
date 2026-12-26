@@ -23,6 +23,8 @@ skip_to_content: "Pular para o conteúdo"
 
 footer_tagline: "Pipelines de processamento de imagens de satélite e infraestrutura em nuvem para segmentos terrestres de observação da Terra."
 footer_explore: "Explorar"
+footer_linkedin: "LinkedIn"
+footer_x: "X (@sciteknobr)"
 
 # Página 404 (exibida nos dois idiomas na mesma página)
 notfound_title: "Página não encontrada"

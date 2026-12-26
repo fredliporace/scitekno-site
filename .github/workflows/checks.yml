@@ -1,5 +1,6 @@
 # Check-only workflow: it never deploys. Production is published by the native GitHub Pages
-# build from `main` (Settings > Pages > Deploy from a branch); Cloudflare builds branch previews.
+# build from `main` (Settings > Pages > Deploy from a branch); Cloudflare builds previews of the
+# other branches.
 # Run the same steps locally: see "CI checks" in README.md.
 name: checks
 

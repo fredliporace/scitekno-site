@@ -25,6 +25,8 @@
   `dev`); it never deploys. It must pass before merging to `main`: the "Protect main" ruleset requires
   its `site` job, which passes only if all the other jobs did. Keep that job's name. Do not turn the
   workflow into a deploy workflow without changing this section first.
+- Cloudflare only builds previews: one for each push to a branch other than `main`. Its builds of `main`
+  are turned off in the Cloudflare dashboard (README, "Deploys and previews").
 - The `CNAME` file at the repo root sets the custom domain `scitekno.com.br`; with a custom
   domain `baseurl` is normally `""` unless the site is later served from a subpath.
 - Only the `github-pages` gem is used (Jekyll pinned to 3.10.0). **Do NOT add plugins that

@@ -31,9 +31,12 @@ server, run `rm -rf _site` and start it again: watch mode doesn't remove stale o
 - **Production:** GitHub Pages builds and publishes `main` natively (Settings → Pages → Deploy from a branch →
   `main`, `/ (root)`). There is no Actions deploy workflow. Pushing or merging to `main` publishes the site. The
   custom domain comes from `CNAME`.
-- **Branch previews:** Cloudflare builds previews of other branches. `wrangler.jsonc` tells it to serve the built
-  `_site` directory as static assets. The build command, Ruby version and which branches get previews are set in
-  the Cloudflare dashboard, not in this repo.
+- **Branch previews:** Cloudflare builds a preview for each push to any branch except `main`. Opening a pull request
+  starts no build of its own: it shows the preview of the branch's last push. `wrangler.jsonc` tells Cloudflare to
+  serve the built `_site` directory as static assets.
+- **Cloudflare settings:** the build command, Ruby version and build triggers are set in the Cloudflare dashboard, not
+  in this repo (Workers & Pages → `scitekno-site` → Settings → Builds). On the Production tab, **Disable builds** is
+  on, so merging to `main` starts no Cloudflare build. On the Previews Base tab, **Builds for Preview branches** is on.
 
 Work on a branch and merge to `main` through a pull request.
 

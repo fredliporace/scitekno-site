@@ -16,5 +16,6 @@ Project rules are shared with Cline and Kilo and apply here too:
   request by `scripts/wt pr <slug>` and merged on GitHub by the owner.
 - GitHub Pages publishes `.md` files without front matter (jekyll-optional-front-matter): add new repo docs to
   `exclude:` in `_config.yml`.
-- `main` deploys to production through the native GitHub Pages build, so work on a branch. Cloudflare builds branch
-  previews (`wrangler.jsonc`; the build settings live in the Cloudflare dashboard).
+- `main` deploys to production through the native GitHub Pages build, so work on a branch. Cloudflare builds a preview
+  for each push to a branch, and nothing for `main` (`wrangler.jsonc`; the build settings live in the Cloudflare
+  dashboard, see "Deploys and previews" in `README.md`).

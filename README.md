@@ -31,16 +31,19 @@ server, run `rm -rf _site` and start it again: watch mode doesn't remove stale o
 - **Production:** GitHub Pages builds and publishes `main` natively (Settings → Pages → Deploy from a branch →
   `main`, `/ (root)`). There is no Actions deploy workflow. Pushing or merging to `main` publishes the site. The
   custom domain comes from `CNAME`.
-- **Branch previews:** Cloudflare builds previews of other branches. `wrangler.jsonc` tells it to serve the built
-  `_site` directory as static assets. The build command, Ruby version and which branches get previews are set in
-  the Cloudflare dashboard, not in this repo.
+- **Branch previews:** Cloudflare builds a preview for each push to any branch except `main`. Opening a pull request
+  starts no build of its own: it shows the preview of the branch's last push. `wrangler.jsonc` tells Cloudflare to
+  serve the built `_site` directory as static assets.
+- **Cloudflare settings:** the build command, Ruby version and build triggers are set in the Cloudflare dashboard, not
+  in this repo (Workers & Pages → `scitekno-site` → Settings → Builds). On the Production tab, **Disable builds** is
+  on, so merging to `main` starts no Cloudflare build. On the Previews Base tab, **Builds for Preview branches** is on.
 
 Work on a branch and merge to `main` through a pull request.
 
 ## CI checks
 
 `.github/workflows/checks.yml` runs on every pull request, on pushes to `dev` and on demand. It only checks; it
-never deploys. Its steps, and how to run each one in the devcontainer:
+never deploys. What it checks, and how to run each check in the devcontainer:
 
 | Check | Local command |
 | --- | --- |
@@ -49,6 +52,14 @@ never deploys. Its steps, and how to run each one in the devcontainer:
 | Markdown lint | `ruby scripts/lint-markdown` |
 | Internal links, images, scripts, Open Graph URLs | html-proofer, below |
 | Lighthouse: accessibility and SEO ≥ 0.95; performance ≥ 0.95 and page weight ≤ 1.5 MB (warnings) | Lighthouse CI, below |
+
+The workflow has three kinds of job, which run at the same time where they can:
+
+- `checks` runs everything in the table except Lighthouse.
+- `lighthouse (page N)` tests one page of `lighthouserc.json`. Lighthouse takes most of the time, so each page has a
+  job of its own.
+- `site` passes only if all the others passed. It is the status check that the ruleset for `main` requires, so keep
+  its name.
 
 html-proofer is not in the Gemfile (GitHub Pages doesn't need it). Install it once, then check the build:
 
@@ -65,12 +76,14 @@ the devcontainer doesn't include: point `CHROME_PATH` at one, or rely on the CI 
 npx --yes @lhci/cli@0.16.1 autorun
 ```
 
-Reports are written to `.lighthouseci/` (git-ignored); in CI they are attached to the run as an artifact.
+Reports are written to `.lighthouseci/` (git-ignored); in CI they are attached to the run as artifacts, one per page
+(`lighthouse-reports-N`). To test another page, add its URL to `lighthouserc.json` and one more number to
+`matrix.page` in `checks.yml`; the jobs fail if the two don't match.
 
 `.github/workflows/links-weekly.yml` checks the external links every Monday. It never runs on pull requests.
 
-To make the checks block merges, the repo owner adds a branch protection rule (or ruleset) for `main` in the GitHub
-settings that requires the `site` status check of the `checks` workflow to pass.
+The checks block merges: the "Protect main" ruleset in the GitHub settings requires the `site` status check to pass on
+a branch that is up to date with `main`.
 
 ## Parallel work in worktrees
 

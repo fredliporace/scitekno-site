@@ -22,8 +22,9 @@
 - This site deploys via **native GitHub Pages push-to-deploy** from `main` (no Actions *deploy*
   workflow). Settings → Pages → Build and deployment → Source: **Deploy from a branch** → `main` → `/root`.
 - A check-only workflow (`.github/workflows/checks.yml`) runs on pull requests (and pushes to
-  `dev`); it never deploys. It must pass before merging to `main`. Do not turn it into a deploy
-  workflow without changing this section first.
+  `dev`); it never deploys. It must pass before merging to `main`: the "Protect main" ruleset requires
+  its `site` job, which passes only if all the other jobs did. Keep that job's name. Do not turn the
+  workflow into a deploy workflow without changing this section first.
 - The `CNAME` file at the repo root sets the custom domain `scitekno.com.br`; with a custom
   domain `baseurl` is normally `""` unless the site is later served from a subpath.
 - Only the `github-pages` gem is used (Jekyll pinned to 3.10.0). **Do NOT add plugins that
@@ -34,6 +35,10 @@
 - GitHub Pages publishes root `.md` files even without front matter. Add new repo-only files
   (docs, tool config) to `exclude:` in `_config.yml`. Setting `exclude:` replaces Jekyll's
   default list, so keep `vendor` and `node_modules` in it (CI installs gems into `vendor/bundle`).
+- In `_config.yml`, never start a `defaults:` scope path with `**`: Jekyll runs the glob again for every
+  page and file, `vendor/bundle` included, and the CI build goes from 1 s to over 12 s. The pt-BR scope
+  names its folders (`{*,timelapses/**/*}.pt-BR.md`): add any new folder of pages to it, or its pt-BR
+  pages get the English share image.
 
 ## Source organization (Jekyll conventions)
 
@@ -177,15 +182,16 @@
   the data file does not name, and when a locale value has
   leading/trailing whitespace. Repo docs (`.md` without `layout:`, or `published: false`) are skipped.
 - CI (`.github/workflows/checks.yml`) runs, in order: `JEKYLL_ENV=production bundle exec jekyll build`,
-  `ruby scripts/check-locales`, `ruby scripts/lint-markdown`, html-proofer and Lighthouse CI.
-  Run the last two locally after a production build:
+  `ruby scripts/check-locales`, `ruby scripts/lint-markdown` and html-proofer in the `checks` job. At the
+  same time, Lighthouse CI runs in one job per page. Run the last two locally after a production build:
   - html-proofer (not in the Gemfile; install it with
     `gem install html-proofer -v '~> 5.0' --no-document`, no `sudo`):
     `htmlproofer _site --disable-external --checks Links,Images,Scripts,OpenGraph,Favicon --swap-urls '^https\://scitekno\.com\.br/:/'`
   - Lighthouse CI: `npx --yes @lhci/cli@0.16.1 autorun` (config in `lighthouserc.json`, tests the
     static `_site`). It needs Chrome/Chromium, which the devcontainer lacks: set `CHROME_PATH`,
     or rely on the CI run. Accessibility and SEO below 0.95 fail it; performance below 0.95 (median
-    of the three runs) is a warning.
+    of the three runs) is a warning. A new URL in `lighthouserc.json` also needs one more number in
+    `matrix.page` in the workflow; the jobs fail if the two don't match.
   - Keep the commands here, in `README.md` and in the workflow in step.
 - `.github/workflows/links-weekly.yml` checks external links weekly; it never blocks pull requests.
 

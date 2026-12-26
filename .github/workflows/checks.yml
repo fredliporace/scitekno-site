@@ -17,9 +17,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  site:
+  checks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,16 +65,80 @@ jobs:
             --checks Links,Images,Scripts,OpenGraph,Favicon \
             --swap-urls '^https\://scitekno\.com\.br/:/'
 
-      # Scores pages of the static build (lighthouserc.json): accessibility and SEO >= 0.95 fail
-      # the job; performance below 0.95 (median of the runs) and page weight over 1.5 MB are warnings.
+  # Lighthouse takes most of the time (about 10 s per run), so each page gets its own job and the
+  # pages are tested side by side. The jobs don't share a machine, so they don't disturb each
+  # other's performance scores.
+  # The pages, the number of runs and the limits are in lighthouserc.json: accessibility and
+  # SEO >= 0.95 fail the job; performance below 0.95 (median of the runs) and page weight over
+  # 1.5 MB are warnings.
+  lighthouse:
+    name: lighthouse (page ${{ matrix.page }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        page: [1, 2, 3, 4, 5] # one number per URL in lighthouserc.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Pick the page
+        id: page
+        env:
+          PAGE: ${{ matrix.page }}
+          JOBS: ${{ strategy.job-total }}
+        run: |
+          urls=$(jq '.ci.collect.url | length' lighthouserc.json)
+          if [ "$urls" -ne "$JOBS" ]; then
+            echo "::error::lighthouserc.json has $urls URLs but this job's matrix has $JOBS numbers"
+            exit 1
+          fi
+          url=$(jq -r --argjson page "$PAGE" '.ci.collect.url[$page - 1]' lighthouserc.json)
+          echo "Page $PAGE: $url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+        with:
+          bundler-cache: true
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # The same build as in the checks job, which is the one that looks for warnings.
+      - name: Jekyll build
+        env:
+          JEKYLL_ENV: production
+        run: bundle exec jekyll build
+
       - name: Lighthouse CI
-        run: npx --yes @lhci/cli@0.16.1 autorun
+        env:
+          URL: ${{ steps.page.outputs.url }}
+        run: npx --yes @lhci/cli@0.16.1 autorun --collect.url="$URL"
 
       - name: Upload Lighthouse reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: lighthouse-reports
+          name: lighthouse-reports-${{ matrix.page }}
           path: .lighthouseci/reports
           if-no-files-found: ignore
           retention-days: 14
+
+  # The one status check that the ruleset for `main` requires. It must keep the name `site`, and it
+  # always runs: GitHub counts a skipped job as passed.
+  site:
+    needs: [checks, lighthouse]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: All checks passed
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          LIGHTHOUSE: ${{ needs.lighthouse.result }}
+        run: |
+          echo "checks: $CHECKS, lighthouse: $LIGHTHOUSE"
+          [ "$CHECKS" = success ] && [ "$LIGHTHOUSE" = success ]

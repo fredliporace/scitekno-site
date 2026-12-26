@@ -114,6 +114,9 @@
 
 - User-facing copy defaults to English with PT-BR translation; Brazilian legal entity in footer.
 - Keep `contact@scitekno.com.br` consistent everywhere.
+- The footer (`_includes/footer.html`) links to the company's LinkedIn page and X account, the same addresses in both
+  languages. Like the contact links, they carry `data-goatcounter-click` and `data-goatcounter-title`, so GoatCounter
+  counts their clicks (`social-linkedin-footer`, `social-x-footer`).
 - Translation catalogs live under `_data/locales/`, one file per language:
     `_data/locales/{en,pt-BR}.yml`            (top level)
   Keep the two language files in sync. Before committing, run
@@ -195,7 +198,8 @@
     of the three runs) is a warning. A new URL in `lighthouserc.json` also needs one more number in
     `matrix.page` in the workflow; the jobs fail if the two don't match.
   - Keep the commands here, in `README.md` and in the workflow in step.
-- `.github/workflows/links-weekly.yml` checks external links weekly; it never blocks pull requests.
+- `.github/workflows/links-weekly.yml` checks external links weekly; it never blocks pull requests. It skips
+  linkedin.com and x.com, which refuse automated requests.
 
 ## Review backlog (`REVIEW.md`)
 

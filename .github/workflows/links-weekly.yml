@@ -29,10 +29,12 @@ jobs:
         run: bundle exec jekyll build
 
       # Internal links are already checked on every pull request (checks.yml), so failures here
-      # are external.
+      # are external. LinkedIn and X (footer links) refuse automated requests, so a failure there
+      # would say nothing about the link: they are skipped.
       - name: html-proofer (external links)
         run: |
           gem install html-proofer -v '~> 5.0' --no-document
           htmlproofer _site \
             --checks Links,Images,Scripts,OpenGraph,Favicon \
+            --ignore-urls '/^https:\/\/(www\.linkedin|x)\.com\//' \
             --swap-urls '^https\://scitekno\.com\.br/:/'

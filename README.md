@@ -101,10 +101,11 @@ item to `_data/timelapses.yml`, its title and description in both languages and 
 update of the images alone is a merge of the content branch. See
 [`.devcontainer/README.md`](.devcontainer/README.md#timelapses) for the steps.
 
-Each timelapse page has its own link-preview (share) image, `assets/images/timelapses/<slug>.jpg`: the timelapse's
-poster on `scripts/share-image-template.png`, 1200x630, the same for both languages. The steps above make it without
-extra work: `scripts/generate-timelapse-pages` makes the image of a new timelapse, and `scripts/wt pr` makes it again
-when an update has changed the poster. All other pages use the default share images in `_config.yml`.
+Each timelapse page has its own link-preview (share) image, `assets/images/timelapses/<slug>.jpg` (`<slug>.pt-BR.jpg`
+in Portuguese): the timelapse's poster, name and camera on `scripts/share-image-template.png`, 1200x630. The steps
+above make them without extra work: `scripts/generate-timelapse-pages` makes the images of a new timelapse, and
+`scripts/wt pr` makes them again when an update has changed the poster or the title. All other pages use the default
+share images in `_config.yml`.
 
 ## Brand
 

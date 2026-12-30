@@ -1,19 +1,23 @@
 #!/usr/bin/env ruby
-# Make the link-preview (share) image of each timelapse page.
+# Make the link-preview (share) images of the timelapse pages.
 #
 # X, LinkedIn and chat apps show this image when someone shares a page. For each item in
-# _data/timelapses.yml, the timelapse's poster (_data/timelapse_frames.json) is placed on
-# scripts/share-image-template.png and saved as assets/images/timelapses/<slug>.jpg, 1200x630.
-# The posters can't be used directly: they are square WebP files, too small for a large preview.
-# The template has no text to translate, so both languages share the image; the pages name it in
-# their front matter (scripts/generate-timelapse-pages).
+# _data/timelapses.yml and each language, the timelapse's poster (_data/timelapse_frames.json) and its
+# title (timelapses_<copy_id>_title in the locale catalogs) are placed on
+# scripts/share-image-template.png. The title is split at " · ": the name, then the camera below it.
+# The result is 1200x630: assets/images/timelapses/<slug>.jpg (en) and <slug>.pt-BR.jpg, named by the
+# pages in their front matter (scripts/generate-timelapse-pages). The posters can't be used directly:
+# they are square WebP files, too small for a large preview.
 #
-# _data/timelapse_share_images.json keeps the SHA-256 of the poster each image was made from. Only
-# images that are missing, or whose poster has changed since, are made again. The file name never
-# changes, so an update of a timelapse can't leave its pages with a broken preview.
+# _data/timelapse_share_images.json keeps what each image was made from: its title and the SHA-256 of
+# its poster. Only images that are missing, or whose title or poster has changed since, are made again.
+# The file names never change, so an update of a timelapse can't leave its pages with a broken preview.
+#
+# The font, scripts/share-image-font.ttf, is assets/fonts/SpaceGrotesk-Variable.latin.woff2 converted to
+# TTF (sharp doesn't read woff2); same license, assets/fonts/OFL-SpaceGrotesk.txt.
 #
 # scripts/generate-timelapse-pages and `scripts/wt pr` run this script; run it by hand only after
-# changing the template (with --force).
+# changing the template, the font or the layout (with --force).
 #
 # Usage:
 #   ruby scripts/make-share-images          # make what is missing or out of date
@@ -30,60 +34,98 @@ require 'yaml'
 
 SHARP_VERSION = '0.35.6'
 ROOT = File.expand_path('..', __dir__)
-FRAMES_FILE = File.join(ROOT, '_data', 'timelapse_frames.json')
 RECORD_FILE = File.join(ROOT, '_data', 'timelapse_share_images.json')
 IMAGE_DIR = File.join(ROOT, 'assets', 'images', 'timelapses')
 TEMPLATE = File.join(__dir__, 'share-image-template.png')
+FONT = File.join(__dir__, 'share-image-font.ttf')
 
-# Runs in Node with sharp from npx, whose folder comes first in PATH. The poster fills the right
-# side of the template, from top to bottom.
+# Runs in Node with sharp from npx, whose folder comes first in PATH. The poster fills the right side of
+# the template; the texts are stacked upwards from the site address at the bottom left.
 COMPOSE_JS = <<~'JS'
   const path = require('path');
   const modules = path.dirname(process.env.PATH.split(path.delimiter)[0]);
   const sharp = require(path.join(modules, 'sharp'));
-  const [template, ...pairs] = process.argv.slice(1);
-  (async () => {
-    for (let i = 0; i < pairs.length; i += 2) {
-      const poster = await sharp(pairs[i])
-        .resize(630, 630, { fit: 'cover', kernel: 'lanczos3' }).png().toBuffer();
-      await sharp(template)
-        .composite([{ input: poster, left: 570, top: 0 }])
-        .jpeg({ quality: 85, mozjpeg: true }).toFile(pairs[i + 1]);
-    }
-  })().catch((e) => { console.error(e.message); process.exit(1); });
+  const { template, font, images } = JSON.parse(process.argv[1]);
+  const LEFT = 72, WIDTH = 440, BOTTOM = 496;
+
+  const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  async function text(string, size, color, weight = '') {
+    const { data, info } = await sharp({
+      text: {
+        text: `<span foreground="${color}">${escape(string)}</span>`,
+        font: `Space Grotesk ${weight} ${size}`, fontfile: font,
+        rgba: true, dpi: 72, width: WIDTH, wrap: 'word-char',
+      },
+    }).png().toBuffer({ resolveWithObject: true });
+    return { input: data, height: info.height };
+  }
+
+  async function compose({ poster, title, out }) {
+    const [name, ...rest] = title.split(' · ');
+    const layers = [];
+    let y = BOTTOM;
+    const stack = (layer, gap) => {
+      y -= layer.height;
+      layers.push({ input: layer.input, left: LEFT, top: y });
+      y -= gap;
+    };
+    if (rest.length) stack(await text(rest.join(' · '), 27, '#A8B5C3', 'Medium'), 26);
+    let size = 68;
+    let headline = await text(name, size, '#FFFFFF', 'Bold');
+    while (headline.height > 215 && size > 36) headline = await text(name, (size -= 4), '#FFFFFF', 'Bold');
+    stack(headline, 24);
+    stack(await text('timelapse', 27, '#2DD4BF', 'Medium'), 18);
+    const bar = Buffer.from('<svg width="56" height="6"><rect width="56" height="6" rx="3" fill="#2DD4BF"/></svg>');
+    stack({ input: bar, height: 6 }, 0);
+
+    const image = await sharp(poster).resize(630, 630, { fit: 'cover', kernel: 'lanczos3' }).png().toBuffer();
+    await sharp(template).composite([{ input: image, left: 570, top: 0 }, ...layers])
+      .jpeg({ quality: 85, mozjpeg: true }).toFile(out);
+  }
+
+  (async () => { for (const image of images) await compose(image); })()
+    .catch((e) => { console.error(e.message); process.exit(1); });
 JS
 
 abort 'Usage: ruby scripts/make-share-images [--force]' unless (ARGV - ['--force']).empty?
 force = ARGV.include?('--force')
 
+config = YAML.load_file(File.join(ROOT, '_config.yml'))
 items = YAML.load_file(File.join(ROOT, '_data', 'timelapses.yml')) || []
-frames = JSON.parse(File.read(FRAMES_FILE))
+frames = JSON.parse(File.read(File.join(ROOT, '_data', 'timelapse_frames.json')))
 record = File.file?(RECORD_FILE) ? JSON.parse(File.read(RECORD_FILE)) : {}
 
 wanted = {}
-jobs = []
-items.map { |item| item['slug'] }.each do |slug|
-  poster = File.join(ROOT, frames.dig(slug, 'poster').to_s.delete_prefix('/'))
-  abort "#{slug}: no poster in _data/timelapse_frames.json, or its file is missing" unless File.file?(poster)
+images = []
+config['languages'].each do |lang|
+  locale = YAML.load_file(File.join(ROOT, '_data', 'locales', "#{lang}.yml"))
+  items.each do |item|
+    slug = item['slug']
+    poster = File.join(ROOT, frames.dig(slug, 'poster').to_s.delete_prefix('/'))
+    abort "#{slug}: no poster in _data/timelapse_frames.json, or its file is missing" unless File.file?(poster)
+    title = locale["timelapses_#{item['copy_id']}_title"]
+    abort "locales/#{lang}.yml: no title for timelapse '#{item['copy_id']}'" unless title
 
-  wanted[slug] = Digest::SHA256.file(poster).hexdigest
-  image = File.join(IMAGE_DIR, "#{slug}.jpg")
-  jobs << [poster, image] if force || record[slug] != wanted[slug] || !File.file?(image)
+    file = lang == config['default_lang'] ? "#{slug}.jpg" : "#{slug}.#{lang}.jpg"
+    wanted[file] = { 'title' => title, 'poster_sha256' => Digest::SHA256.file(poster).hexdigest }
+    out = File.join(IMAGE_DIR, file)
+    images << { poster: poster, title: title, out: out } if force || record[file] != wanted[file] || !File.file?(out)
+  end
 end
 
-if jobs.any?
+if images.any?
   FileUtils.mkdir_p(IMAGE_DIR)
-  ok = system('npx', '--yes', "--package=sharp@#{SHARP_VERSION}", '--', 'node', '-e', COMPOSE_JS, TEMPLATE, *jobs.flatten)
-  unless ok
+  job = JSON.generate(template: TEMPLATE, font: FONT, images: images)
+  unless system('npx', '--yes', "--package=sharp@#{SHARP_VERSION}", '--', 'node', '-e', COMPOSE_JS, job)
     warn 'make-share-images: the images could not be made (it needs Node >= 22, and npx downloads sharp).'
     exit 2
   end
-  jobs.each { |_, image| puts "Made #{image.delete_prefix("#{ROOT}/")}" }
+  images.each { |image| puts "Made #{image[:out].delete_prefix("#{ROOT}/")}" }
 end
 
 # Images of timelapses that are no longer on the site.
 Dir[File.join(IMAGE_DIR, '*.jpg')].each do |image|
-  next if wanted.key?(File.basename(image, '.jpg'))
+  next if wanted.key?(File.basename(image))
 
   File.delete(image)
   puts "Removed #{image.delete_prefix("#{ROOT}/")}"

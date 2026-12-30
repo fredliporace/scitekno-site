@@ -23,9 +23,10 @@
 #   8. Every key of _data/timelapse_frames.json is the slug of a timelapses.yml item, its
 #      files are under assets/timelapses/<slug>/, and assets/timelapses/ holds no folder
 #      that the data file does not name (an old version left behind after an update).
-#   9. Every timelapses.yml item has its link-preview image (assets/images/timelapses/<slug>.jpg)
-#      and both its pages name it. An image made from an earlier poster is reported as a
-#      warning, non-fatal: the preview still works and shows the same place.
+#   9. Every timelapses.yml item has its link-preview images
+#      (assets/images/timelapses/<slug>{,.pt-BR}.jpg), named by its pages. An image made from an
+#      earlier poster or title is reported as a warning, non-fatal: the preview still works and
+#      shows the same place.
 #
 # The site realm is derived from the catalog directory (top-level
 # _data/locales) plus its source pages + layout:
@@ -304,16 +305,19 @@ if File.file?(timelapses_file)
       elsif fm['permalink'] != permalink || fm['timelapse_id'] != item['copy_id']
         errors << "#{rel(path)}: expected permalink #{permalink} and timelapse_id #{item['copy_id']} " \
                   "(run ruby scripts/generate-timelapse-pages)"
-      elsif !fm['image'].is_a?(Hash) || fm['image']['path'] != "/#{SHARE_IMAGES}/#{item['slug']}.jpg"
-        errors << "#{rel(path)}: expected image.path /#{SHARE_IMAGES}/#{item['slug']}.jpg " \
+      elsif !fm['image'].is_a?(Hash) || fm['image']['path'] != "/#{SHARE_IMAGES}/#{item['slug']}#{suffix}.jpg"
+        errors << "#{rel(path)}: expected image.path /#{SHARE_IMAGES}/#{item['slug']}#{suffix}.jpg " \
                   "(run ruby scripts/generate-timelapse-pages)"
       end
-    end
-    poster = File.join(ROOT, players.dig(item['slug'], 'poster').to_s.delete_prefix('/'))
-    if !File.file?(File.join(ROOT, SHARE_IMAGES, "#{item['slug']}.jpg"))
-      errors << "timelapses.yml: #{id}: no share image #{SHARE_IMAGES}/#{item['slug']}.jpg (run ruby scripts/make-share-images)"
-    elsif File.file?(poster) && share_record[item['slug']] != Digest::SHA256.file(poster).hexdigest
-      warnings << "#{SHARE_IMAGES}/#{item['slug']}.jpg was made from an earlier poster (run ruby scripts/make-share-images)"
+      image = "#{item['slug']}#{suffix}.jpg"
+      poster = File.join(ROOT, players.dig(item['slug'], 'poster').to_s.delete_prefix('/'))
+      title = YAML.load_file(File.join(LOCALE_ROOT, "#{lang}.yml"))["timelapses_#{item['copy_id']}_title"]
+      if !File.file?(File.join(ROOT, SHARE_IMAGES, image))
+        errors << "timelapses.yml: #{id}: no share image #{SHARE_IMAGES}/#{image} (run ruby scripts/make-share-images)"
+      elsif File.file?(poster) &&
+            share_record[image] != { 'title' => title, 'poster_sha256' => Digest::SHA256.file(poster).hexdigest }
+        warnings << "#{SHARE_IMAGES}/#{image} was made from an earlier poster or title (run ruby scripts/make-share-images)"
+      end
     end
     # Its files are checked above, from _data/timelapse_frames.json.
     unless players.key?(item['slug'])

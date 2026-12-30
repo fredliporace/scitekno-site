@@ -162,8 +162,8 @@
   removed, new data entry). No template or `_data/timelapses.yml` change; delete an old version folder
   if one is left (`ruby scripts/check-locales` fails on it). If the images change what the page shows,
   update its title and description and regenerate the pages.
-- Share images: each detail page's link preview is `assets/images/timelapses/<slug>.jpg`, made from the
-  poster by `ruby scripts/make-share-images`. `scripts/generate-timelapse-pages` and `scripts/wt pr`
+- Share images: each detail page's link preview is `assets/images/timelapses/<slug>{,.pt-BR}.jpg`, made
+  from the poster and the title by `ruby scripts/make-share-images`. `scripts/generate-timelapse-pages` and `scripts/wt pr`
   run it; without `scripts/wt`, run it after merging a content branch and commit the result. Keep the
   file names stable, so that an update can't break a preview that is already shared.
 - Steps and details: `.devcontainer/README.md`, "Timelapses".
@@ -190,8 +190,8 @@
   item lacks its detail pages or its `_data/timelapse_frames.json` entry, when an entry lacks its
   files or an image its `frames.json` lists, when `assets/timelapses/` holds a folder
   the data file does not name, and when a locale value has
-  leading/trailing whitespace. It fails on an item without its share image too, and only warns when the
-  image was made from an earlier poster. Repo docs (`.md` without `layout:`, or `published: false`) are skipped.
+  leading/trailing whitespace. It fails on an item without its share images too, and only warns when
+  one was made from an earlier poster or title. Repo docs (`.md` without `layout:`, or `published: false`) are skipped.
 - CI (`.github/workflows/checks.yml`) runs, in order: `JEKYLL_ENV=production bundle exec jekyll build`,
   `ruby scripts/check-locales`, `ruby scripts/lint-markdown` and html-proofer in the `checks` job. At the
   same time, Lighthouse CI runs in one job per page. Run the last two locally after a production build:

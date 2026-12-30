@@ -36,35 +36,10 @@ jobs:
         with:
           node-version: 22
 
-      - name: Jekyll build (production, no warnings)
-        env:
-          JEKYLL_ENV: production
-        run: |
-          log="$RUNNER_TEMP/jekyll-stderr.log"
-          bundle exec jekyll build 2> "$log" || { cat "$log" >&2; exit 1; }
-          cat "$log" >&2
-          # Jekyll prints warnings on stderr. The github-pages gem always prints a Faraday notice
-          # ("install `faraday-retry` gem"); any other stderr line fails the step.
-          if grep -v 'faraday-retry' "$log"; then
-            echo "::error::jekyll build printed warnings (above)"
-            exit 1
-          fi
-
-      - name: Locale catalogs, page twins and timelapse data
-        run: ruby scripts/check-locales
-
-      - name: Markdown lint
-        run: ruby scripts/lint-markdown
-
-      # Internal links, images, scripts, Open Graph URLs and the favicon. Absolute links to the site's
-      # own domain (canonical, hreflang, og:image) are checked as internal paths.
-      - name: html-proofer (internal)
-        run: |
-          gem install html-proofer -v '~> 5.0' --no-document
-          htmlproofer _site \
-            --disable-external \
-            --checks Links,Images,Scripts,OpenGraph,Favicon \
-            --swap-urls '^https\://scitekno\.com\.br/:/'
+      # Production build without warnings, locale catalogs, Markdown lint and html-proofer. Cloudflare
+      # runs the same script as its build command.
+      - name: Build and checks
+        run: scripts/ci-build
 
   # Lighthouse takes most of the time (about 10 s per run), so each page gets its own job and the
   # pages are tested side by side. The jobs don't share a machine, so they don't disturb each

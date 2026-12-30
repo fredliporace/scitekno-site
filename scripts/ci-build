@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Production build of the site into _site/, plus every check that must pass before it is published.
+#
+# Usage: scripts/ci-build
+#
+# Run by the `checks` job on GitHub (.github/workflows/checks.yml) and by Cloudflare as its build command
+# (Workers & Pages > scitekno-site > Settings > Builds). It stops at the first failure, and Cloudflare
+# doesn't deploy a failed build: the version already online stays. Lighthouse is not here; it runs on
+# pull requests only.
+#
+# Needs the gems of the Gemfile and Node >= 22 (scripts/lint-markdown). Installs html-proofer if missing.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Ruby reads files as UTF-8 whatever the machine's locale: Cloudflare's build machines don't set one.
+export RUBYOPT="-EUTF-8 ${RUBYOPT:-}"
+
+HTML_PROOFER='~> 5.0'
+
+step() { echo; echo "== $*"; }
+fail() {
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::error::$*"; else echo "ci-build: $*" >&2; fi
+  exit 1
+}
+
+step "Jekyll build (production, no warnings)"
+rm -rf _site
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+JEKYLL_ENV=production bundle exec jekyll build 2>"$log" || { cat "$log" >&2; fail "jekyll build failed (above)"; }
+cat "$log" >&2
+# Jekyll prints warnings on stderr. The github-pages gem always prints a Faraday notice
+# ("install `faraday-retry` gem"); any other line fails the build.
+if grep -v 'faraday-retry' "$log"; then fail "jekyll build printed warnings (above)"; fi
+
+step "Locale catalogs, page twins and timelapse data"
+ruby scripts/check-locales
+
+step "Markdown lint"
+ruby scripts/lint-markdown
+
+# Internal links, images, scripts, Open Graph URLs and the favicon. Absolute links to the site's own
+# domain (canonical, hreflang, og:image) are checked as internal paths.
+step "html-proofer (internal links)"
+gem list -i html-proofer -v "$HTML_PROOFER" >/dev/null || gem install html-proofer -v "$HTML_PROOFER" --no-document
+# Loaded through RubyGems, so it doesn't depend on the gem's command being on the PATH.
+ruby -e 'load Gem.bin_path("html-proofer", "htmlproofer", ARGV.shift)' "$HTML_PROOFER" _site \
+  --disable-external \
+  --checks Links,Images,Scripts,OpenGraph,Favicon \
+  --swap-urls '^https\://scitekno\.com\.br/:/'
+
+step "All checks passed"

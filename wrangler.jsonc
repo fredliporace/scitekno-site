@@ -1,8 +1,14 @@
 {
     "name": "scitekno-site",
     "compatibility_date": "2026-08-27",
+    // The Worker's own address and the branch previews. No "routes" or custom domain here on purpose:
+    // the domain is attached in the Cloudflare dashboard, so a deploy can never change DNS.
+    "workers_dev": true,
+    "preview_urls": true,
     "assets": {
-        "directory": "_site"
+        "directory": "_site",
+        // Missing URLs get 404.html with status 404, as on GitHub Pages.
+        "not_found_handling": "404-page"
     },
-     "previews": {}
+    "previews": {}
 }

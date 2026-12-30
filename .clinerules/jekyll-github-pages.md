@@ -25,8 +25,11 @@
   `dev`); it never deploys. It must pass before merging to `main`: the "Protect main" ruleset requires
   its `site` job, which passes only if all the other jobs did. Keep that job's name. Do not turn the
   workflow into a deploy workflow without changing this section first.
-- Cloudflare only builds previews: one for each push to a branch other than `main`. Its builds of `main`
-  are turned off in the Cloudflare dashboard (README, "Deploys and previews").
+- Cloudflare builds every push with `scripts/ci-build`: branches as previews, `main` on the Worker's own address, where
+  production is moving (README, "Deploys and previews"). A failed check there means no deploy. Never put `routes` or a
+  custom domain in `wrangler.jsonc`: a deploy must not be able to change DNS.
+- Response headers on Cloudflare are in `_headers`. After a change there or in `wrangler.jsonc`, run
+  `scripts/ci-build && scripts/check-hosting <address>` on the preview.
 - The `CNAME` file at the repo root sets the custom domain `scitekno.com.br`; with a custom
   domain `baseurl` is normally `""` unless the site is later served from a subpath.
 - Only the `github-pages` gem is used (Jekyll pinned to 3.10.0). **Do NOT add plugins that
@@ -192,9 +195,10 @@
   the data file does not name, and when a locale value has
   leading/trailing whitespace. It fails on an item without its share images too, and only warns when
   one was made from an earlier poster or title. Repo docs (`.md` without `layout:`, or `published: false`) are skipped.
-- CI (`.github/workflows/checks.yml`) runs, in order: `JEKYLL_ENV=production bundle exec jekyll build`,
-  `ruby scripts/check-locales`, `ruby scripts/lint-markdown` and html-proofer in the `checks` job. At the
-  same time, Lighthouse CI runs in one job per page. Run the last two locally after a production build:
+- `scripts/ci-build` is the one command to run before finishing: `JEKYLL_ENV=production bundle exec jekyll build`,
+  `ruby scripts/check-locales`, `ruby scripts/lint-markdown` and html-proofer, in order. CI
+  (`.github/workflows/checks.yml`, `checks` job) and the Cloudflare builds run the same script. At the same time, CI
+  runs Lighthouse in one job per page. To run the last two by themselves after a production build:
   - html-proofer (not in the Gemfile; install it with
     `gem install html-proofer -v '~> 5.0' --no-document`, no `sudo`):
     `htmlproofer _site --disable-external --checks Links,Images,Scripts,OpenGraph,Favicon --swap-urls '^https\://scitekno\.com\.br/:/'`

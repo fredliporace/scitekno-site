@@ -31,19 +31,24 @@ server, run `rm -rf _site` and start it again: watch mode doesn't remove stale o
 - **Production:** GitHub Pages builds and publishes `main` natively (Settings → Pages → Deploy from a branch →
   `main`, `/ (root)`). There is no Actions deploy workflow. Pushing or merging to `main` publishes the site. The
   custom domain comes from `CNAME`.
-- **Branch previews:** Cloudflare builds a preview for each push to any branch except `main`. Opening a pull request
-  starts no build of its own: it shows the preview of the branch's last push. `wrangler.jsonc` tells Cloudflare to
-  serve the built `_site` directory as static assets.
-- **Cloudflare settings:** the build command, Ruby version and build triggers are set in the Cloudflare dashboard, not
-  in this repo (Workers & Pages → `scitekno-site` → Settings → Builds). On the Production tab, **Disable builds** is
-  on, so merging to `main` starts no Cloudflare build. On the Previews Base tab, **Builds for Preview branches** is on.
+- **Cloudflare:** the Worker `scitekno-site` serves the built `_site` directory as static assets (`wrangler.jsonc`),
+  with the response headers in `_headers`. Each push to a branch builds its preview; opening a pull request starts no
+  build of its own. Production is moving here: pushes to `main` are built too and served on the Worker's own address,
+  while the domain still points to GitHub Pages.
+- **Cloudflare settings:** build triggers, Ruby version and the build command are set in the Cloudflare dashboard, not
+  in this repo (Workers & Pages → `scitekno-site` → Settings → Builds). The build command is `scripts/ci-build`, for
+  previews and for production: when a check fails, nothing is deployed and the version online stays. Domains and routes
+  are also set in the dashboard, never in `wrangler.jsonc`, so that a deploy can't change DNS.
+- **Checking a host:** `scripts/ci-build && scripts/check-hosting <base URL>` compares every page and file a host
+  serves with the build of the current commit. It also checks the redirects, the 404 page and the search engine header.
 
 Work on a branch and merge to `main` through a pull request.
 
 ## CI checks
 
 `.github/workflows/checks.yml` runs on every pull request, on pushes to `dev` and on demand. It only checks; it
-never deploys. What it checks, and how to run each check in the devcontainer:
+never deploys. `scripts/ci-build` runs everything in the table except Lighthouse. What is checked, and how to run each
+check by itself in the devcontainer:
 
 | Check | Local command |
 | --- | --- |
@@ -55,13 +60,14 @@ never deploys. What it checks, and how to run each check in the devcontainer:
 
 The workflow has three kinds of job, which run at the same time where they can:
 
-- `checks` runs everything in the table except Lighthouse.
+- `checks` runs `scripts/ci-build`, the same script as the Cloudflare builds.
 - `lighthouse (page N)` tests one page of `lighthouserc.json`. Lighthouse takes most of the time, so each page has a
   job of its own.
 - `site` passes only if all the others passed. It is the status check that the ruleset for `main` requires, so keep
   its name.
 
-html-proofer is not in the Gemfile (GitHub Pages doesn't need it). Install it once, then check the build:
+html-proofer is not in the Gemfile (GitHub Pages doesn't need it); `scripts/ci-build` installs it if it is missing. To
+run it by itself on a production build:
 
 ```bash
 gem install html-proofer -v '~> 5.0' --no-document

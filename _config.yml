@@ -38,6 +38,9 @@ defaults:
         width: 1200
         height: 630
         alt: "scitekno: da órbita ao insight, feito para escalar."
+# Jekyll skips files that start with an underscore: _headers (response headers on Cloudflare) must be in the build.
+include:
+  - _headers
 # Setting `exclude:` replaces Jekyll's default list, so the defaults we rely on are repeated here
 # (vendor/: gems installed by CI's bundler-cache; node_modules/: npm tools).
 exclude:

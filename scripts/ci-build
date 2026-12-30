@@ -12,6 +12,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Ruby reads files as UTF-8 whatever the machine's locale: Cloudflare's build machines don't set one.
+export RUBYOPT="-EUTF-8 ${RUBYOPT:-}"
+
 HTML_PROOFER='~> 5.0'
 
 step() { echo; echo "== $*"; }

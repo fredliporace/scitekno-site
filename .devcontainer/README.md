@@ -59,6 +59,10 @@ shown by a still-image player; its images, data and the player itself come from 
     are made in the pipeline and arrive in a content branch.
 - `_includes/timelapse-media.html` — looks up an item's entry in `_data/timelapse_frames.json` by its
   `slug`, for the player and for the poster used by the cards and the home tiles.
+- `assets/images/timelapses/<slug>.jpg` — the link-preview (share) image of the item's pages, 1200x630:
+  the poster on `scripts/share-image-template.png`, made by `scripts/make-share-images`. The template has
+  no text to translate, so both languages use the same image. `_data/timelapse_share_images.json` records
+  which poster each one was made from. Never edit either by hand.
 - `_data/locales/{en,pt-BR}.yml` — per-item copy (`timelapses_<copy_id>_title` and
   `timelapses_<copy_id>_desc`), section headings (`timelapses_section_<section>_title`) and the
   instructions shown next to the player (`timelapses_player_instructions`). Keep both languages in sync.
@@ -93,9 +97,10 @@ branch of the site that includes it:
    item in `_data/timelapses.yml`, setting `timelapse_id` to the item's `copy_id`,
    permalinks to `/timelapses/<section_slug>/<slug>/` (and `/pt-BR/...`), and
    front matter `title`/`description` derived from the locale catalogs. Run it again after
-   changing a title or description.
-4. Run `ruby scripts/check-locales` (key parity, detail pages, and every file named by
-   `_data/timelapse_frames.json` and its `frames.json`), then a clean production build.
+   changing a title or description. It also makes the page's share image; commit
+   `assets/images/timelapses/` and `_data/timelapse_share_images.json` with the pages.
+4. Run `ruby scripts/check-locales` (key parity, detail pages, share images, and every file named
+   by `_data/timelapse_frames.json` and its `frames.json`), then a clean production build.
 5. Optionally show it on the home page (`_data/home.yml`).
 
 ### Updating a timelapse
@@ -104,6 +109,10 @@ New images of an existing timelapse arrive the same way: the content branch adds
 `assets/timelapses/<slug>/<version>/`, deletes the old version's folder and updates the entry in
 `_data/timelapse_frames.json`, in one commit. Merging it is the whole update: no template, no
 `_data/timelapses.yml` change, and the cards and home tiles follow the new poster.
+
+If the poster changed, `scripts/wt pr` makes the share image again and commits it on the branch. An
+update merged without `scripts/wt` keeps the earlier share image, which still works, and
+`ruby scripts/check-locales` prints a warning until `ruby scripts/make-share-images` is run.
 
 If an old version's folder is still there after the merge, delete it:
 `ruby scripts/check-locales` fails on any folder under `assets/timelapses/` that the data file does

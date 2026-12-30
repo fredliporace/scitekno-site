@@ -1,0 +1,94 @@
+#!/usr/bin/env ruby
+# Make the link-preview (share) image of each timelapse page.
+#
+# X, LinkedIn and chat apps show this image when someone shares a page. For each item in
+# _data/timelapses.yml, the timelapse's poster (_data/timelapse_frames.json) is placed on
+# scripts/share-image-template.png and saved as assets/images/timelapses/<slug>.jpg, 1200x630.
+# The posters can't be used directly: they are square WebP files, too small for a large preview.
+# The template has no text to translate, so both languages share the image; the pages name it in
+# their front matter (scripts/generate-timelapse-pages).
+#
+# _data/timelapse_share_images.json keeps the SHA-256 of the poster each image was made from. Only
+# images that are missing, or whose poster has changed since, are made again. The file name never
+# changes, so an update of a timelapse can't leave its pages with a broken preview.
+#
+# scripts/generate-timelapse-pages and `scripts/wt pr` run this script; run it by hand only after
+# changing the template (with --force).
+#
+# Usage:
+#   ruby scripts/make-share-images          # make what is missing or out of date
+#   ruby scripts/make-share-images --force  # make them all again
+#
+# Exit code: 0 done (or nothing to do), 1 bad data, 2 the images could not be made.
+#
+# Needs Node >= 22 (devcontainer) and, when there is an image to make, network access the first
+# time: npx downloads sharp.
+require 'digest'
+require 'fileutils'
+require 'json'
+require 'yaml'
+
+SHARP_VERSION = '0.35.6'
+ROOT = File.expand_path('..', __dir__)
+FRAMES_FILE = File.join(ROOT, '_data', 'timelapse_frames.json')
+RECORD_FILE = File.join(ROOT, '_data', 'timelapse_share_images.json')
+IMAGE_DIR = File.join(ROOT, 'assets', 'images', 'timelapses')
+TEMPLATE = File.join(__dir__, 'share-image-template.png')
+
+# Runs in Node with sharp from npx, whose folder comes first in PATH. The poster fills the right
+# side of the template, from top to bottom.
+COMPOSE_JS = <<~'JS'
+  const path = require('path');
+  const modules = path.dirname(process.env.PATH.split(path.delimiter)[0]);
+  const sharp = require(path.join(modules, 'sharp'));
+  const [template, ...pairs] = process.argv.slice(1);
+  (async () => {
+    for (let i = 0; i < pairs.length; i += 2) {
+      const poster = await sharp(pairs[i])
+        .resize(630, 630, { fit: 'cover', kernel: 'lanczos3' }).png().toBuffer();
+      await sharp(template)
+        .composite([{ input: poster, left: 570, top: 0 }])
+        .jpeg({ quality: 85, mozjpeg: true }).toFile(pairs[i + 1]);
+    }
+  })().catch((e) => { console.error(e.message); process.exit(1); });
+JS
+
+abort 'Usage: ruby scripts/make-share-images [--force]' unless (ARGV - ['--force']).empty?
+force = ARGV.include?('--force')
+
+items = YAML.load_file(File.join(ROOT, '_data', 'timelapses.yml')) || []
+frames = JSON.parse(File.read(FRAMES_FILE))
+record = File.file?(RECORD_FILE) ? JSON.parse(File.read(RECORD_FILE)) : {}
+
+wanted = {}
+jobs = []
+items.map { |item| item['slug'] }.each do |slug|
+  poster = File.join(ROOT, frames.dig(slug, 'poster').to_s.delete_prefix('/'))
+  abort "#{slug}: no poster in _data/timelapse_frames.json, or its file is missing" unless File.file?(poster)
+
+  wanted[slug] = Digest::SHA256.file(poster).hexdigest
+  image = File.join(IMAGE_DIR, "#{slug}.jpg")
+  jobs << [poster, image] if force || record[slug] != wanted[slug] || !File.file?(image)
+end
+
+if jobs.any?
+  FileUtils.mkdir_p(IMAGE_DIR)
+  ok = system('npx', '--yes', "--package=sharp@#{SHARP_VERSION}", '--', 'node', '-e', COMPOSE_JS, TEMPLATE, *jobs.flatten)
+  unless ok
+    warn 'make-share-images: the images could not be made (it needs Node >= 22, and npx downloads sharp).'
+    exit 2
+  end
+  jobs.each { |_, image| puts "Made #{image.delete_prefix("#{ROOT}/")}" }
+end
+
+# Images of timelapses that are no longer on the site.
+Dir[File.join(IMAGE_DIR, '*.jpg')].each do |image|
+  next if wanted.key?(File.basename(image, '.jpg'))
+
+  File.delete(image)
+  puts "Removed #{image.delete_prefix("#{ROOT}/")}"
+end
+
+json = "#{JSON.pretty_generate(wanted.sort.to_h)}\n"
+File.write(RECORD_FILE, json) unless File.file?(RECORD_FILE) && File.read(RECORD_FILE) == json
+puts "Share images up to date (#{wanted.size})."

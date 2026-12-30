@@ -14,6 +14,9 @@
 # from the image pipeline: the item's slug must be a key of
 # _data/timelapse_frames.json (merge the content branch first).
 #
+# Each page names its link-preview image, assets/images/timelapses/<slug>{,.pt-BR}.jpg; at the end this
+# script runs scripts/make-share-images, which makes the ones that are missing or out of date.
+#
 # Usage: ruby scripts/generate-timelapse-pages
 require 'json'
 require 'yaml'
@@ -97,6 +100,11 @@ items.each do |item|
     timelapse_id: #{copy_id}
     title: #{quote_yaml(front_title)}
     description: #{quote_yaml(front_desc)}
+    image:
+      path: /assets/images/timelapses/#{filename.sub(/\.md\z/, '.jpg')}
+      width: 1200
+      height: 630
+      alt: #{quote_yaml(title)}
     ---
     {% include timelapse-detail.html %}
     FRONTMATTER
@@ -108,3 +116,6 @@ items.each do |item|
 end
 
 puts "#{generated} page(s) generated from #{items.size} timelapse item(s)."
+
+ok = system('ruby', File.join(__dir__, 'make-share-images'))
+abort 'The pages are done, but their share images are not (above).' unless ok

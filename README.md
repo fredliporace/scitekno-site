@@ -48,7 +48,7 @@ never deploys. What it checks, and how to run each check in the devcontainer:
 | Check | Local command |
 | --- | --- |
 | Production build, no warnings (the github-pages gem's Faraday notice is the one allowed line) | `JEKYLL_ENV=production bundle exec jekyll build` |
-| Locale key parity, language twins, timelapse data | `ruby scripts/check-locales` |
+| Locale key parity, language twins, timelapse data and share images | `ruby scripts/check-locales` |
 | Markdown lint | `ruby scripts/lint-markdown` |
 | Internal links, images, scripts, Open Graph URLs | html-proofer, below |
 | Lighthouse: accessibility and SEO ≥ 0.95; performance ≥ 0.95 and page weight ≤ 1.5 MB (warnings) | Lighthouse CI, below |
@@ -101,6 +101,12 @@ item to `_data/timelapses.yml`, its title and description in both languages and 
 update of the images alone is a merge of the content branch. See
 [`.devcontainer/README.md`](.devcontainer/README.md#timelapses) for the steps.
 
+Each timelapse page has its own link-preview (share) image, `assets/images/timelapses/<slug>.jpg` (`<slug>.pt-BR.jpg`
+in Portuguese): the timelapse's poster, name and camera on `scripts/share-image-template.png`, 1200x630. The steps
+above make them without extra work: `scripts/generate-timelapse-pages` makes the images of a new timelapse, and
+`scripts/wt pr` makes them again when an update has changed the poster or the title. All other pages use the default
+share images in `_config.yml`.
+
 ## Brand
 
 Colors, fonts, radius and the logo come from the scitekno brand kit, which is kept in its own private repository.
@@ -120,8 +126,9 @@ Never edit the copies. To change the brand:
 1. Change the kit (colors and fonts in `tokens/brand.json`) and merge it there.
 2. Copy the change here from a checkout of the kit, on a branch: `scripts/sync-brand <kit checkout>`.
    `scripts/sync-brand <kit checkout> --check` only lists the files that differ.
-3. Build and run the checks above, and look at the pages. The share images (`assets/images/og-default*.png`) are made
-   for the site, not copied: if the logo changes, make them again.
+3. Build and run the checks above, and look at the pages. The share images (`assets/images/og-default*.png` and
+   `scripts/share-image-template.png`) are made for the site, not copied: if the logo changes, make them again, then
+   run `ruby scripts/make-share-images --force` for the timelapses' images.
 
 The components use the tokens through the `--em-*` palette that each section's surface class sets
 (`em-surface--ink|ink2|white|paper|teal` in `assets/css/main.scss`).

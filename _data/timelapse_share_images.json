@@ -1,0 +1,50 @@
+{
+  "arena-baixada.jpg": {
+    "title": "Arena da Baixada · CBERS-4A WPM",
+    "poster_sha256": "2744fcdd94b5c34b706a6aeccc42cb334d2c8e83b6f2a4f01ec0d01591a5b042"
+  },
+  "arena-baixada.pt-BR.jpg": {
+    "title": "Arena da Baixada · CBERS-4A WPM",
+    "poster_sha256": "2744fcdd94b5c34b706a6aeccc42cb334d2c8e83b6f2a4f01ec0d01591a5b042"
+  },
+  "arena-mrv.jpg": {
+    "title": "Arena MRV · CBERS-4A WPM",
+    "poster_sha256": "1429224233ff7c0b898aae8231a9f1f0916164631220f0f67c61431713b41b41"
+  },
+  "arena-mrv.pt-BR.jpg": {
+    "title": "Arena MRV · CBERS-4A WPM",
+    "poster_sha256": "1429224233ff7c0b898aae8231a9f1f0916164631220f0f67c61431713b41b41"
+  },
+  "brumadinho.jpg": {
+    "title": "Brumadinho · CBERS-4 PAN5M + PAN10M",
+    "poster_sha256": "27716cceab96109b8d51c73381563a533e137d11f8538418a9c0f003c6006e91"
+  },
+  "brumadinho.pt-BR.jpg": {
+    "title": "Brumadinho · CBERS-4 PAN5M + PAN10M",
+    "poster_sha256": "27716cceab96109b8d51c73381563a533e137d11f8538418a9c0f003c6006e91"
+  },
+  "maracana.jpg": {
+    "title": "Maracanã · CBERS-4A WPM",
+    "poster_sha256": "5a4254b16a8c4fcf16a8ca3533a1cb12b9edb05aad649419e2def5ece20f52ab"
+  },
+  "maracana.pt-BR.jpg": {
+    "title": "Maracanã · CBERS-4A WPM",
+    "poster_sha256": "5a4254b16a8c4fcf16a8ca3533a1cb12b9edb05aad649419e2def5ece20f52ab"
+  },
+  "neoquimica-arena.jpg": {
+    "title": "Neo Química Arena · CBERS-4A WPM",
+    "poster_sha256": "d3819cf1412b283f450f33fe9356f014a11c5c331fd91e571b587609d1279cbe"
+  },
+  "neoquimica-arena.pt-BR.jpg": {
+    "title": "Neo Química Arena · CBERS-4A WPM",
+    "poster_sha256": "d3819cf1412b283f450f33fe9356f014a11c5c331fd91e571b587609d1279cbe"
+  },
+  "vicente-lopez-platense.jpg": {
+    "title": "Vicente López · CBERS-4A WPM",
+    "poster_sha256": "d0f91fad0bd5e0956e1e8a901d05484c5b1e2b13d75f0cb7b399eae04d08ce3a"
+  },
+  "vicente-lopez-platense.pt-BR.jpg": {
+    "title": "Vicente López · CBERS-4A WPM",
+    "poster_sha256": "d0f91fad0bd5e0956e1e8a901d05484c5b1e2b13d75f0cb7b399eae04d08ce3a"
+  }
+}

@@ -13,7 +13,8 @@
 #   log [slug]            follow the preview server's log
 #   sync [slug]           merge the base branch, as it is on GitHub, into wt/<slug>, to pick up
 #                         work merged since (and to fix a pull request that shows conflicts)
-#   pr [slug] [options]   run check-locales, lint-markdown and a production build in the worktree,
+#   pr [slug] [options]   make the timelapse share images that are missing or out of date and commit
+#                         them, run check-locales, lint-markdown and a production build in the worktree,
 #                         push wt/<slug> (Cloudflare then builds its preview) and open a pull
 #                         request into its base; options go to 'gh pr create' (default: --fill)
 #   rm <slug> [--force]   once the pull request is merged: stop the server, remove the worktree,
@@ -209,6 +210,17 @@ cmd_sync() {
   echo "$slug: up to date with $base (run 'scripts/wt restart $slug' if it changed _config.yml or plugins)"
 }
 
+# New timelapse images change a poster, which the page's link-preview image is made from. Failing here
+# only leaves the earlier preview in place: check-locales then stops a page that has none.
+update_share_images() {
+  local files=(assets/images/timelapses _data/timelapse_share_images.json)
+  [ -f "$1/scripts/make-share-images" ] || return 0
+  (cd "$1" && ruby scripts/make-share-images) || { echo "wt: share images not updated (above)" >&2; return 0; }
+  [ -n "$(git -C "$1" status --porcelain -- "${files[@]}")" ] || return 0
+  git -C "$1" add -A -- "${files[@]}"
+  git -C "$1" commit -q -m "Update the timelapse share images"
+}
+
 cmd_pr() {
   local slug path base ref branch out log url
   if [ -n "${1:-}" ] && [[ $1 != -* ]]; then slug=$(slug_of "$1"); shift; else slug=$(slug_of ""); fi
@@ -219,6 +231,7 @@ cmd_pr() {
   [ "$(git -C "$path" rev-list --count "$ref..HEAD")" -gt 0 ] || die "$branch has nothing that $base lacks"
   git -C "$path" merge-tree --write-tree HEAD "$ref" >/dev/null 2>&1 ||
     die "$branch conflicts with $base: run 'scripts/wt sync $slug', resolve, commit, then try again"
+  update_share_images "$path"
   echo "Checking $branch..."
   (cd "$path" && ruby scripts/check-locales) || die "check-locales failed"
   (cd "$path" && ruby scripts/lint-markdown) || die "lint-markdown failed"

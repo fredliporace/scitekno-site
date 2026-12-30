@@ -74,8 +74,9 @@
   Status updates are made in the main checkout once the pull request is merged (it is then live).
 - Commit on `wt/<slug>` only. Run the quality checks below inside the worktree before handing
   it over for review.
-- `scripts/wt pr <slug>` runs `check-locales`, `lint-markdown` and a production build, pushes the
-  branch (Cloudflare builds its preview) and opens a pull request into `main`. Push only with the
+- `scripts/wt pr <slug>` makes and commits the timelapse share images that are missing or out of date,
+  runs `check-locales`, `lint-markdown` and a production build, pushes the branch (Cloudflare builds
+  its preview) and opens a pull request into `main`. Push only with the
   owner's approval. The owner checks the preview and merges the pull request on GitHub with a merge
   commit; never merge into `main` locally. Then `scripts/wt rm <slug>` removes the worktree and
   the branch (here and on GitHub) and updates the main checkout, and `scripts/wt sync <other>`
@@ -161,6 +162,10 @@
   removed, new data entry). No template or `_data/timelapses.yml` change; delete an old version folder
   if one is left (`ruby scripts/check-locales` fails on it). If the images change what the page shows,
   update its title and description and regenerate the pages.
+- Share images: each detail page's link preview is `assets/images/timelapses/<slug>{,.pt-BR}.jpg`, made
+  from the poster and the title by `ruby scripts/make-share-images`. `scripts/generate-timelapse-pages` and `scripts/wt pr`
+  run it; without `scripts/wt`, run it after merging a content branch and commit the result. Keep the
+  file names stable, so that an update can't break a preview that is already shared.
 - Steps and details: `.devcontainer/README.md`, "Timelapses".
 
 ## Quality / checks
@@ -185,7 +190,8 @@
   item lacks its detail pages or its `_data/timelapse_frames.json` entry, when an entry lacks its
   files or an image its `frames.json` lists, when `assets/timelapses/` holds a folder
   the data file does not name, and when a locale value has
-  leading/trailing whitespace. Repo docs (`.md` without `layout:`, or `published: false`) are skipped.
+  leading/trailing whitespace. It fails on an item without its share images too, and only warns when
+  one was made from an earlier poster or title. Repo docs (`.md` without `layout:`, or `published: false`) are skipped.
 - CI (`.github/workflows/checks.yml`) runs, in order: `JEKYLL_ENV=production bundle exec jekyll build`,
   `ruby scripts/check-locales`, `ruby scripts/lint-markdown` and html-proofer in the `checks` job. At the
   same time, Lighthouse CI runs in one job per page. Run the last two locally after a production build:

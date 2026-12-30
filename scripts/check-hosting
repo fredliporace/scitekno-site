@@ -36,14 +36,14 @@ unless File.exist?(home) && File.read(home).include?(%(rel="canonical" href="#{s
 end
 
 # One open connection per thread and host: a new one for each request takes several times longer.
-def get(url)
+def get(url, headers = {})
   uri = URI(url)
   key = "#{uri.scheme}://#{uri.host}:#{uri.port}"
   open = (Thread.current[:connections] ||= {})
   tries = 0
   begin
     open[key] ||= Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https', open_timeout: 10, read_timeout: 30)
-    open[key].get(uri.request_uri)
+    open[key].get(uri.request_uri, headers)
   rescue SystemCallError, SocketError, Timeout::Error, OpenSSL::SSL::SSLError, IOError => e
     open.delete(key)
     (tries += 1) < 3 ? (sleep(tries) && retry) : raise("#{url}: #{e.class}: #{e.message}")
@@ -91,11 +91,16 @@ files.each do |file|
   end
 end
 
+# Cloudflare shows the 404 page to browsers, which send this header when they open an address. Other
+# clients (curl, most crawlers) get the 404 status with a short text.
+BROWSER = { 'Sec-Fetch-Mode' => 'navigate' }.freeze
 not_found = File.binread(File.join(SITE, '404.html'))
 %w[/no-such-page /pt-BR/no-such-page/ /timelapses/no-such/page].each do |path|
   checks << lambda do
-    res = get(base + path)
-    next "#{path}: status #{res.code}, 404 expected" unless res.code == '404'
+    plain = get(base + path)
+    next "#{path}: status #{plain.code}, 404 expected" unless plain.code == '404'
+    res = get(base + path, BROWSER)
+    next "#{path}: status #{res.code} in a browser, 404 expected" unless res.code == '404'
     "#{path}: doesn't show the site's 404 page" unless res.body.b == not_found
   end
 end

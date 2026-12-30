@@ -1,0 +1,13 @@
+# Response headers on Cloudflare (GitHub Pages ignores this file). Kept in the build by `include:` in _config.yml.
+# scripts/check-hosting checks the result on a deployed address.
+
+# Any site may load the files, and browsers keep assets for 10 minutes: both as on GitHub Pages.
+/*
+  Access-Control-Allow-Origin: *
+
+/assets/*
+  Cache-Control: public, max-age=600
+
+# The Worker's own address and the branch previews stay out of search results.
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

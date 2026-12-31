@@ -17,21 +17,21 @@
   Watch-mode regeneration does NOT delete orphaned files from `_site`, so stale output can
   linger and produce wrong URLs or directory listings instead of the page.
 
-## GitHub Pages / deploy constraints
+## Deploy constraints (Cloudflare, with GitHub Pages as backup)
 
-- This site deploys via **native GitHub Pages push-to-deploy** from `main` (no Actions *deploy*
-  workflow). Settings → Pages → Build and deployment → Source: **Deploy from a branch** → `main` → `/root`.
+- Cloudflare builds every push with `scripts/ci-build` and publishes `main` on scitekno.com.br; other branches get
+  previews (README, "Deploys and previews"). A failed check there means no deploy. Never put `routes` or a
+  custom domain in `wrangler.jsonc`: a deploy must not be able to change DNS.
+- For now, GitHub Pages also publishes `main` natively (**Deploy from a branch** → `main` → `/root`), as a backup that
+  visitors don't see. Keep the build working there: the plugin limits below still apply.
 - A check-only workflow (`.github/workflows/checks.yml`) runs on pull requests (and pushes to
   `dev`); it never deploys. It must pass before merging to `main`: the "Protect main" ruleset requires
   its `site` job, which passes only if all the other jobs did. Keep that job's name. Do not turn the
   workflow into a deploy workflow without changing this section first.
-- Cloudflare builds every push with `scripts/ci-build`: branches as previews, `main` on the Worker's own address, where
-  production is moving (README, "Deploys and previews"). A failed check there means no deploy. Never put `routes` or a
-  custom domain in `wrangler.jsonc`: a deploy must not be able to change DNS.
 - Response headers on Cloudflare are in `_headers`. After a change there or in `wrangler.jsonc`, run
   `scripts/ci-build && scripts/check-hosting <address>` on the preview.
-- The `CNAME` file at the repo root sets the custom domain `scitekno.com.br`; with a custom
-  domain `baseurl` is normally `""` unless the site is later served from a subpath.
+- The `CNAME` file at the repo root sets the custom domain on GitHub Pages; keep it while that is the backup. `baseurl`
+  is `""`.
 - Only the `github-pages` gem is used (Jekyll pinned to 3.10.0). **Do NOT add plugins that
   GitHub Pages does not allow-list** — the native build cannot load them.
 - To reproduce production output locally, run `bundle exec jekyll build` after a clean

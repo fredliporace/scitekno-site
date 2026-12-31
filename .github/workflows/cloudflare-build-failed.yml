@@ -1,0 +1,55 @@
+# Emails the owner when a Cloudflare build fails, for production or for a preview. Cloudflare only comments on pull
+# requests, when a build starts, so without this a failed build is just a red mark on the commit.
+# The email comes from an issue that mentions the owner. Close the issue once the build is fixed; while it is open,
+# further failures of the same branch are added to it as comments.
+# Runs only from the default branch (check_run event). When the build passes, the job is skipped.
+name: Cloudflare build failed
+
+on:
+  check_run:
+    types: [completed]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  notify:
+    if: >-
+      github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&
+      contains(fromJSON('["failure", "timed_out", "action_required"]'), github.event.check_run.conclusion)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      SHA: ${{ github.event.check_run.head_sha }}
+      RESULT: ${{ github.event.check_run.conclusion }}
+      COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.event.check_run.head_sha }}
+    steps:
+      - name: Open an issue, or comment on the open one
+        run: |
+          # Cloudflare's check doesn't name the branch: find it by its latest commit.
+          branches=$(gh api "repos/$GH_REPO/commits/$SHA/branches-where-head" --jq '.[].name')
+          if grep -qx main <<<"$branches"; then
+            branch=main
+            effect="Nothing was published: scitekno.com.br stays on the previous version."
+          elif [ -n "$branches" ]; then
+            branch=$(head -n 1 <<<"$branches")
+            effect="Production is not affected: this was a preview."
+          else
+            branch="an earlier commit"
+            effect="A newer commit has replaced it: check that the newer build passed."
+          fi
+          title="Cloudflare build failed: $branch"
+          body="@$OWNER The Cloudflare build of ${SHA:0:7} ended with \"$RESULT\". $effect
+
+          Commit and its checks: $COMMIT_URL"
+          open=$(gh issue list --state open --limit 100 --json number,title |
+            jq -r --arg title "$title" 'map(select(.title == $title))[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

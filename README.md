@@ -28,17 +28,22 @@ server, run `rm -rf _site` and start it again: watch mode doesn't remove stale o
 
 ## Deploys and previews
 
-- **Production:** GitHub Pages builds and publishes `main` natively (Settings → Pages → Deploy from a branch →
-  `main`, `/ (root)`). There is no Actions deploy workflow. Pushing or merging to `main` publishes the site. The
-  custom domain comes from `CNAME`.
-- **Cloudflare:** the Worker `scitekno-site` serves the built `_site` directory as static assets (`wrangler.jsonc`),
-  with the response headers in `_headers`. Each push to a branch builds its preview; opening a pull request starts no
-  build of its own. Production is moving here: pushes to `main` are built too and served on the Worker's own address,
-  while the domain still points to GitHub Pages.
+- **Production:** Cloudflare builds each push or merge to `main` and publishes it on scitekno.com.br, in about
+  6 minutes. The Worker `scitekno-site` serves the built `_site` directory as static assets (`wrangler.jsonc`), with
+  the response headers in `_headers`. There is no Actions deploy workflow.
+- **Branch previews:** Cloudflare builds a preview for each push to a branch. Opening a pull request starts no build of
+  its own: it shows the preview of the branch's last push.
+- **Backup:** for now, GitHub Pages still publishes `main` too (Settings → Pages; it needs the `CNAME` file). Visitors
+  don't see it. To go back to it, set the four A records of `scitekno.com.br` in Cloudflare's DNS to "DNS only".
 - **Cloudflare settings:** build triggers, Ruby version and the build command are set in the Cloudflare dashboard, not
   in this repo (Workers & Pages → `scitekno-site` → Settings → Builds). The build command is `scripts/ci-build`, for
   previews and for production: when a check fails, nothing is deployed and the version online stays. Domains and routes
   are also set in the dashboard, never in `wrangler.jsonc`, so that a deploy can't change DNS.
+- **Failed builds:** `.github/workflows/cloudflare-build-failed.yml` opens an issue that mentions the owner, so GitHub
+  emails them. Close it once the build is fixed. Cloudflare itself only comments on pull requests when a build starts.
+- **Domain:** registered at registro.br, with its DNS at Cloudflare. The route `scitekno.com.br/*` sends the site to the
+  Worker, and a redirect rule sends `www` to the main address. Keep Email Address Obfuscation and Rocket Loader off and
+  Always Use HTTPS on: the first two rewrite the pages. The DNS zone also holds the records for email and other services.
 - **Checking a host:** `scripts/ci-build && scripts/check-hosting <base URL>` compares every page and file a host
   serves with the build of the current commit. It also checks the redirects, the 404 page and the search engine header.
 

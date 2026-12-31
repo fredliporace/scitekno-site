@@ -39,6 +39,8 @@ server, run `rm -rf _site` and start it again: watch mode doesn't remove stale o
   in this repo (Workers & Pages → `scitekno-site` → Settings → Builds). The build command is `scripts/ci-build`, for
   previews and for production: when a check fails, nothing is deployed and the version online stays. Domains and routes
   are also set in the dashboard, never in `wrangler.jsonc`, so that a deploy can't change DNS.
+- **Failed builds:** `.github/workflows/cloudflare-build-failed.yml` opens an issue that mentions the owner, so GitHub
+  emails them. Close it once the build is fixed. Cloudflare itself only comments on pull requests when a build starts.
 - **Domain:** registered at registro.br, with its DNS at Cloudflare. The route `scitekno.com.br/*` sends the site to the
   Worker, and a redirect rule sends `www` to the main address. Keep Email Address Obfuscation and Rocket Loader off and
   Always Use HTTPS on: the first two rewrite the pages. The DNS zone also holds the records for email and other services.

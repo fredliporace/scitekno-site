@@ -1,6 +1,5 @@
-# Check-only workflow: it never deploys. Production is published by the native GitHub Pages
-# build from `main` (Settings > Pages > Deploy from a branch); Cloudflare builds previews of the
-# other branches.
+# Check-only workflow: it never deploys. Cloudflare builds every push itself: `main` for production, other
+# branches as previews.
 # Run the same steps locally: see "CI checks" in README.md.
 name: checks
 
